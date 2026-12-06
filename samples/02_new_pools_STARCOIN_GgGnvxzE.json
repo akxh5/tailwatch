@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "GgGnvxzENLv7MC8KQo5W3fCY9sJ4K2JTtsz36KV1pump",
+  "symbol": "STARCOIN",
+  "name": "STARCOIN",
+  "priceUsd": 0.000002961434785,
+  "fdvUsd": 2961.4347847739,
+  "totalLiquidityUsd": 2348.71,
+  "volume24hUsd": 595.3530369524,
+  "numberOfPools": 1,
+  "poolsTruncated": false,
+  "topPool": {
+    "address": "9Q9SB8jydNNAFkcEF3ntdAHXZ7hYSt1BMnbdfy9JLyBz",
+    "name": "STARCOIN / BABA",
+    "liquidityUsd": 2348.71
+  },
+  "topPoolLiquidityShare": 1,
+  "topPoolLiquiditySharePercent": 100,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "percentChange": -8.0373,
+    "absPercentChange": 8.0373,
+    "open": 0.0000032202572462664563,
+    "close": 0.0000029614347847739252
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "rangeRatio": 0.189553,
+    "rangePercent": 18.9553,
+    "high": 0.0000035227830182457602,
+    "low": 0.0000029614347847739252
+  },
+  "dailyCandleCount7d": 1
+}

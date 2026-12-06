@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
+  "symbol": "ZEREBRO",
+  "name": "zerebro",
+  "priceUsd": 0.02330941858,
+  "fdvUsd": 23308145.0441495,
+  "totalLiquidityUsd": 3789473.03,
+  "volume24hUsd": 2060348.26525137,
+  "numberOfPools": 200,
+  "poolsTruncated": true,
+  "topPool": {
+    "address": "3sjNoCnkkhWPVXYGDtem8rCciHSGc9jSFZuUAzKbvRVp",
+    "name": "ZEREBRO / SOL",
+    "liquidityUsd": 2048984.36
+  },
+  "topPoolLiquidityShare": 0.540704,
+  "topPoolLiquiditySharePercent": 54.07,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-05",
+    "timestamp": 1796428800,
+    "percentChange": 36.3604,
+    "absPercentChange": 36.3604,
+    "open": 0.017390392452253996,
+    "close": 0.023713600677664887
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-05",
+    "timestamp": 1796428800,
+    "rangeRatio": 0.583312,
+    "rangePercent": 58.3312,
+    "high": 0.026808973161243404,
+    "low": 0.016932215931509644
+  },
+  "dailyCandleCount7d": 7
+}

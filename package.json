@@ -1,0 +1,24 @@
+{
+  "name": "tailwatch",
+  "version": "1.0.0",
+  "description": "TypeScript CLI for analyzing Solana token metrics and liquidity via CoinGecko Onchain API",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "tailwatch": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "tsx src/index.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@solana-epic/cli": "^0.2.0-beta.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

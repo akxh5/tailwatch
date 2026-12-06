@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+  "symbol": "CLAUDIA",
+  "name": "Claudia",
+  "priceUsd": 0.01033017857,
+  "fdvUsd": 9774533.83875441,
+  "totalLiquidityUsd": 1362027.16,
+  "volume24hUsd": 1498743.31794194,
+  "numberOfPools": 200,
+  "poolsTruncated": true,
+  "topPool": {
+    "address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+    "name": "CLAUDIA / SOL",
+    "liquidityUsd": 461034.53
+  },
+  "topPoolLiquidityShare": 0.338491,
+  "topPoolLiquiditySharePercent": 33.85,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-01",
+    "timestamp": 1796083200,
+    "percentChange": 87.6108,
+    "absPercentChange": 87.6108,
+    "open": 0.0071490100734635485,
+    "close": 0.013412317486640008
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-01",
+    "timestamp": 1796083200,
+    "rangeRatio": 2.647741,
+    "rangePercent": 264.7741,
+    "high": 0.023933557883980546,
+    "low": 0.006561199130913382
+  },
+  "dailyCandleCount7d": 7
+}

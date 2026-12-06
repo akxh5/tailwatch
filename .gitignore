@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .cache/
+snapshots/
 .env
 .env.local
 .env.*.local

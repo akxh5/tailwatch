@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+  "symbol": "QI",
+  "name": "Quantum Inu",
+  "priceUsd": 0.0006184815469,
+  "fdvUsd": 589169.221040342,
+  "totalLiquidityUsd": 315267.21,
+  "volume24hUsd": 412384.942206069,
+  "numberOfPools": 175,
+  "poolsTruncated": false,
+  "topPool": {
+    "address": "cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+    "name": "QI / SOL",
+    "liquidityUsd": 87050.57
+  },
+  "topPoolLiquidityShare": 0.276117,
+  "topPoolLiquiditySharePercent": 27.61,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-03",
+    "timestamp": 1796256000,
+    "percentChange": 1002.2964,
+    "absPercentChange": 1002.2964,
+    "open": 0.0001426051745688924,
+    "close": 0.0015719317014499313
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-03",
+    "timestamp": 1796256000,
+    "rangeRatio": 17.905842,
+    "rangePercent": 1790.5842,
+    "high": 0.0026896616389457863,
+    "low": 0.00014226616854643283
+  },
+  "dailyCandleCount7d": 7
+}

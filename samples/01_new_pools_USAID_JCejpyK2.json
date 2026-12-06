@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "JCejpyK2C5MWDcLy2L6CWuShYXB5bMr5xjNfKaMcpump",
+  "symbol": "USAID",
+  "name": "UnitedStatesAgencyInterDev",
+  "priceUsd": 7.022863163e-10,
+  "fdvUsd": 1.4045726326,
+  "totalLiquidityUsd": 2.49,
+  "volume24hUsd": 661.0187886794,
+  "numberOfPools": 1,
+  "poolsTruncated": false,
+  "topPool": {
+    "address": "DyPAwzEwUDiJG59bKVRVDqVG1nT3uY2PQPX12VSgeFmC",
+    "name": "USAID / SOL",
+    "liquidityUsd": 2.49
+  },
+  "topPoolLiquidityShare": 1,
+  "topPoolLiquiditySharePercent": 100,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "percentChange": -99.9574,
+    "absPercentChange": 99.9574,
+    "open": 0.0000016476820321526645,
+    "close": 7.022863163076396e-10
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "rangeRatio": 2738.582947,
+    "rangePercent": 273858.2947,
+    "high": 0.0000019239716160557564,
+    "low": 7.022863163076396e-10
+  },
+  "dailyCandleCount7d": 1
+}

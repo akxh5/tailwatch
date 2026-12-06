@@ -1,0 +1,234 @@
+{
+  "generatedAt": "2026-12-06T14:58:08.964Z",
+  "snapshots": [
+    {
+      "snapshotFile": "snapshots/snapshot_2026-12-06T07-45-12-194Z.json",
+      "createdAtUtc": "2026-12-06T07:45:12.194Z",
+      "createdAtIst": "2026-12-06T13:15:12.194+05:30",
+      "count": 4,
+      "filters": null,
+      "compares": [
+        {
+          "window": "24h",
+          "hoursFromSnapshot": 24,
+          "runAtUtc": "2026-12-07T07:45:12.194Z",
+          "runAtIst": "2026-12-07T13:15:12.194+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T07-45-12-194Z.json --window=24h --json > comparisons/compare_2026-12-06T07-45-12_24h.json"
+        },
+        {
+          "window": "72h",
+          "hoursFromSnapshot": 72,
+          "runAtUtc": "2026-12-09T07:45:12.194Z",
+          "runAtIst": "2026-12-09T13:15:12.194+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T07-45-12-194Z.json --window=72h --json > comparisons/compare_2026-12-06T07-45-12_72h.json"
+        },
+        {
+          "window": "7d",
+          "hoursFromSnapshot": 168,
+          "runAtUtc": "2026-12-13T07:45:12.194Z",
+          "runAtIst": "2026-12-13T13:15:12.194+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T07-45-12-194Z.json --window=7d --json > comparisons/compare_2026-12-06T07-45-12_7d.json"
+        }
+      ]
+    },
+    {
+      "snapshotFile": "snapshots/snapshot_2026-12-06T08-01-23-344Z.json",
+      "createdAtUtc": "2026-12-06T08:01:23.344Z",
+      "createdAtIst": "2026-12-06T13:31:23.344+05:30",
+      "count": 100,
+      "filters": null,
+      "compares": [
+        {
+          "window": "24h",
+          "hoursFromSnapshot": 24,
+          "runAtUtc": "2026-12-07T08:01:23.344Z",
+          "runAtIst": "2026-12-07T13:31:23.344+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T08-01-23-344Z.json --window=24h --json > comparisons/compare_2026-12-06T08-01-23_24h.json"
+        },
+        {
+          "window": "72h",
+          "hoursFromSnapshot": 72,
+          "runAtUtc": "2026-12-09T08:01:23.344Z",
+          "runAtIst": "2026-12-09T13:31:23.344+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T08-01-23-344Z.json --window=72h --json > comparisons/compare_2026-12-06T08-01-23_72h.json"
+        },
+        {
+          "window": "7d",
+          "hoursFromSnapshot": 168,
+          "runAtUtc": "2026-12-13T08:01:23.344Z",
+          "runAtIst": "2026-12-13T13:31:23.344+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T08-01-23-344Z.json --window=7d --json > comparisons/compare_2026-12-06T08-01-23_7d.json"
+        }
+      ]
+    },
+    {
+      "snapshotFile": "snapshots/snapshot_2026-12-06T08-20-30-897Z.json",
+      "createdAtUtc": "2026-12-06T08:20:30.897Z",
+      "createdAtIst": "2026-12-06T13:50:30.897+05:30",
+      "count": 100,
+      "filters": null,
+      "compares": [
+        {
+          "window": "24h",
+          "hoursFromSnapshot": 24,
+          "runAtUtc": "2026-12-07T08:20:30.897Z",
+          "runAtIst": "2026-12-07T13:50:30.897+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T08-20-30-897Z.json --window=24h --json > comparisons/compare_2026-12-06T08-20-30_24h.json"
+        },
+        {
+          "window": "72h",
+          "hoursFromSnapshot": 72,
+          "runAtUtc": "2026-12-09T08:20:30.897Z",
+          "runAtIst": "2026-12-09T13:50:30.897+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T08-20-30-897Z.json --window=72h --json > comparisons/compare_2026-12-06T08-20-30_72h.json"
+        },
+        {
+          "window": "7d",
+          "hoursFromSnapshot": 168,
+          "runAtUtc": "2026-12-13T08:20:30.897Z",
+          "runAtIst": "2026-12-13T13:50:30.897+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T08-20-30-897Z.json --window=7d --json > comparisons/compare_2026-12-06T08-20-30_7d.json"
+        }
+      ]
+    },
+    {
+      "snapshotFile": "snapshots/snapshot_2026-12-06T14-38-49-388Z.json",
+      "createdAtUtc": "2026-12-06T14:38:49.388Z",
+      "createdAtIst": "2026-12-06T20:08:49.388+05:30",
+      "count": 50,
+      "filters": {
+        "minAgeDays": 1,
+        "maxAgeDays": 30,
+        "minLiquidity": 5000
+      },
+      "compares": [
+        {
+          "window": "24h",
+          "hoursFromSnapshot": 24,
+          "runAtUtc": "2026-12-07T14:38:49.388Z",
+          "runAtIst": "2026-12-07T20:08:49.388+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-38-49-388Z.json --window=24h --json > comparisons/compare_2026-12-06T14-38-49_24h.json"
+        },
+        {
+          "window": "72h",
+          "hoursFromSnapshot": 72,
+          "runAtUtc": "2026-12-09T14:38:49.388Z",
+          "runAtIst": "2026-12-09T20:08:49.388+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-38-49-388Z.json --window=72h --json > comparisons/compare_2026-12-06T14-38-49_72h.json"
+        },
+        {
+          "window": "7d",
+          "hoursFromSnapshot": 168,
+          "runAtUtc": "2026-12-13T14:38:49.388Z",
+          "runAtIst": "2026-12-13T20:08:49.388+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-38-49-388Z.json --window=7d --json > comparisons/compare_2026-12-06T14-38-49_7d.json"
+        }
+      ]
+    },
+    {
+      "snapshotFile": "snapshots/snapshot_2026-12-06T14-48-27-590Z.json",
+      "createdAtUtc": "2026-12-06T14:48:27.590Z",
+      "createdAtIst": "2026-12-06T20:18:27.590+05:30",
+      "count": 50,
+      "filters": {
+        "minAgeDays": 1,
+        "maxAgeDays": 30,
+        "minLiquidity": 5000,
+        "maxLiquidity": 5000000
+      },
+      "compares": [
+        {
+          "window": "24h",
+          "hoursFromSnapshot": 24,
+          "runAtUtc": "2026-12-07T14:48:27.590Z",
+          "runAtIst": "2026-12-07T20:18:27.590+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-48-27-590Z.json --window=24h --json > comparisons/compare_2026-12-06T14-48-27_24h.json"
+        },
+        {
+          "window": "72h",
+          "hoursFromSnapshot": 72,
+          "runAtUtc": "2026-12-09T14:48:27.590Z",
+          "runAtIst": "2026-12-09T20:18:27.590+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-48-27-590Z.json --window=72h --json > comparisons/compare_2026-12-06T14-48-27_72h.json"
+        },
+        {
+          "window": "7d",
+          "hoursFromSnapshot": 168,
+          "runAtUtc": "2026-12-13T14:48:27.590Z",
+          "runAtIst": "2026-12-13T20:18:27.590+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-48-27-590Z.json --window=7d --json > comparisons/compare_2026-12-06T14-48-27_7d.json"
+        }
+      ]
+    },
+    {
+      "snapshotFile": "snapshots/snapshot_2026-12-06T14-50-35-634Z.json",
+      "createdAtUtc": "2026-12-06T14:50:35.634Z",
+      "createdAtIst": "2026-12-06T20:20:35.634+05:30",
+      "count": 75,
+      "filters": {
+        "minAgeDays": 1,
+        "maxAgeDays": 30,
+        "minLiquidity": 5000,
+        "maxLiquidity": 5000000
+      },
+      "compares": [
+        {
+          "window": "24h",
+          "hoursFromSnapshot": 24,
+          "runAtUtc": "2026-12-07T14:50:35.634Z",
+          "runAtIst": "2026-12-07T20:20:35.634+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-50-35-634Z.json --window=24h --json > comparisons/compare_2026-12-06T14-50-35_24h.json"
+        },
+        {
+          "window": "72h",
+          "hoursFromSnapshot": 72,
+          "runAtUtc": "2026-12-09T14:50:35.634Z",
+          "runAtIst": "2026-12-09T20:20:35.634+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-50-35-634Z.json --window=72h --json > comparisons/compare_2026-12-06T14-50-35_72h.json"
+        },
+        {
+          "window": "7d",
+          "hoursFromSnapshot": 168,
+          "runAtUtc": "2026-12-13T14:50:35.634Z",
+          "runAtIst": "2026-12-13T20:20:35.634+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-50-35-634Z.json --window=7d --json > comparisons/compare_2026-12-06T14-50-35_7d.json"
+        }
+      ]
+    },
+    {
+      "snapshotFile": "snapshots/snapshot_2026-12-06T14-54-26-715Z.json",
+      "createdAtUtc": "2026-12-06T14:54:26.715Z",
+      "createdAtIst": "2026-12-06T20:24:26.715+05:30",
+      "count": 28,
+      "filters": {
+        "minAgeDays": 1,
+        "maxAgeDays": 30,
+        "minLiquidity": 5000,
+        "maxLiquidity": 5000000
+      },
+      "compares": [
+        {
+          "window": "24h",
+          "hoursFromSnapshot": 24,
+          "runAtUtc": "2026-12-07T14:54:26.715Z",
+          "runAtIst": "2026-12-07T20:24:26.715+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-54-26-715Z.json --window=24h --json > comparisons/compare_2026-12-06T14-54-26_24h.json"
+        },
+        {
+          "window": "72h",
+          "hoursFromSnapshot": 72,
+          "runAtUtc": "2026-12-09T14:54:26.715Z",
+          "runAtIst": "2026-12-09T20:24:26.715+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-54-26-715Z.json --window=72h --json > comparisons/compare_2026-12-06T14-54-26_72h.json"
+        },
+        {
+          "window": "7d",
+          "hoursFromSnapshot": 168,
+          "runAtUtc": "2026-12-13T14:54:26.715Z",
+          "runAtIst": "2026-12-13T20:24:26.715+05:30",
+          "command": "node dist/index.js compare snapshots/snapshot_2026-12-06T14-54-26-715Z.json --window=7d --json > comparisons/compare_2026-12-06T14-54-26_7d.json"
+        }
+      ]
+    }
+  ]
+}

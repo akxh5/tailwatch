@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "3BZsCzeRkbiheepxJj3U1993PnSjCZd2xH7giixDpump",
+  "symbol": "SCUM",
+  "name": "SCUM PARTY",
+  "priceUsd": 0.000008682775016,
+  "fdvUsd": 17365.5500315194,
+  "totalLiquidityUsd": 6336.5,
+  "volume24hUsd": 1265.2987267639,
+  "numberOfPools": 1,
+  "poolsTruncated": false,
+  "topPool": {
+    "address": "GhxbtHGpGEXtRSkRJh1PVomASGtUMsgWnMtacaAymCn2",
+    "name": "SCUM / USDC",
+    "liquidityUsd": 6336.5
+  },
+  "topPoolLiquidityShare": 1,
+  "topPoolLiquiditySharePercent": 100,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "percentChange": 116.3845,
+    "absPercentChange": 116.3845,
+    "open": 0.000004012659555637353,
+    "close": 0.000008682775015759684
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "rangeRatio": 9.629494,
+    "rangePercent": 962.9494,
+    "high": 0.000008682775015759684,
+    "low": 8.168568885174142e-7
+  },
+  "dailyCandleCount7d": 1
+}

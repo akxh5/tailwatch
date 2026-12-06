@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-12-06T14:40:06.963Z",
+  "snapshotsUsed": [
+    "snapshots/snapshot_2026-12-06T08-01-23-344Z.json",
+    "snapshots/snapshot_2026-12-06T08-20-30-897Z.json"
+  ],
+  "comparisonsUsed": [
+    "comparisons/compare_0h.json",
+    "comparisons/compare_1h.json",
+    "comparisons/compare_6h.json",
+    "comparisons/compare_082030_5.82h.json",
+    "comparisons/compare_080123_6.25h.json",
+    "comparisons/compare_082030_5.95h.json"
+  ],
+  "effectiveSampleSize": 179,
+  "totalFailed": 156,
+  "totalSurviving": 23,
+  "lowSampleWarning": false,
+  "buckets": [
+    {
+      "ageBucket": "under 1h",
+      "effectiveSampleSize": 158,
+      "collapsed": 33,
+      "dead": 121,
+      "failed": 154,
+      "migrated": 2,
+      "stable": 2,
+      "surviving": 4,
+      "failureRate": 0.9747,
+      "failureRatePercent": 97.47,
+      "lowSampleWarning": true
+    },
+    {
+      "ageBucket": "1-6h",
+      "effectiveSampleSize": 1,
+      "collapsed": 1,
+      "dead": 0,
+      "failed": 1,
+      "migrated": 0,
+      "stable": 0,
+      "surviving": 0,
+      "failureRate": 1,
+      "failureRatePercent": 100,
+      "lowSampleWarning": true
+    },
+    {
+      "ageBucket": "6-24h",
+      "effectiveSampleSize": 2,
+      "collapsed": 0,
+      "dead": 0,
+      "failed": 0,
+      "migrated": 0,
+      "stable": 2,
+      "surviving": 2,
+      "failureRate": 0,
+      "failureRatePercent": 0,
+      "lowSampleWarning": true
+    },
+    {
+      "ageBucket": "1-7d",
+      "effectiveSampleSize": 4,
+      "collapsed": 1,
+      "dead": 0,
+      "failed": 1,
+      "migrated": 0,
+      "stable": 3,
+      "surviving": 3,
+      "failureRate": 0.25,
+      "failureRatePercent": 25,
+      "lowSampleWarning": true
+    },
+    {
+      "ageBucket": "7-30d",
+      "effectiveSampleSize": 2,
+      "collapsed": 0,
+      "dead": 0,
+      "failed": 0,
+      "migrated": 0,
+      "stable": 2,
+      "surviving": 2,
+      "failureRate": 0,
+      "failureRatePercent": 0,
+      "lowSampleWarning": true
+    },
+    {
+      "ageBucket": "30d+",
+      "effectiveSampleSize": 12,
+      "collapsed": 0,
+      "dead": 0,
+      "failed": 0,
+      "migrated": 0,
+      "stable": 12,
+      "surviving": 12,
+      "failureRate": 0,
+      "failureRatePercent": 0,
+      "lowSampleWarning": true
+    }
+  ]
+}

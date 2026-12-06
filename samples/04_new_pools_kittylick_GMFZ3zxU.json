@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "GMFZ3zxUWkprQ9UAn2xFatet15QpVc9s5bxWXmjNpump",
+  "symbol": "kittylick",
+  "name": "Freaky ah",
+  "priceUsd": 5.04618448e-7,
+  "fdvUsd": 1009.2368960826,
+  "totalLiquidityUsd": 402.82,
+  "volume24hUsd": 47.5961992857,
+  "numberOfPools": 1,
+  "poolsTruncated": false,
+  "topPool": {
+    "address": "GwZoS1NTC4iMG2GN9x2vbaht9GXV6CozXRezxsZjxiHJ",
+    "name": "kittylick / SOL",
+    "liquidityUsd": 402.82
+  },
+  "topPoolLiquidityShare": 1,
+  "topPoolLiquiditySharePercent": 100,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "percentChange": -69.5207,
+    "absPercentChange": 69.5207,
+    "open": 0.0000016556096088310289,
+    "close": 5.04618448041299e-7
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "rangeRatio": 3.112425,
+    "rangePercent": 311.2425,
+    "high": 0.0000020752053903443082,
+    "low": 5.04618448041299e-7
+  },
+  "dailyCandleCount7d": 1
+}

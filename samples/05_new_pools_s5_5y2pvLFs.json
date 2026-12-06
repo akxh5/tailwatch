@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "5y2pvLFsYeWzTocbEobAYLRmEV1vkCyGaNQSUAZUpump",
+  "symbol": "s5",
+  "name": "andrefullports",
+  "priceUsd": 0.000002281663941,
+  "fdvUsd": 4563.32788227,
+  "totalLiquidityUsd": 1785.16,
+  "volume24hUsd": 167.7996201588,
+  "numberOfPools": 1,
+  "poolsTruncated": false,
+  "topPool": {
+    "address": "EkpgGTvDYGnvEuPhGpNW8zGdSxPd5fDhveDkdPUtVkMc",
+    "name": "s5 / SOL",
+    "liquidityUsd": 1785.16
+  },
+  "topPoolLiquidityShare": 1,
+  "topPoolLiquiditySharePercent": 100,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "percentChange": 34.4138,
+    "absPercentChange": 34.4138,
+    "open": 0.000001697492705595307,
+    "close": 0.0000022816639411349993
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-06",
+    "timestamp": 1796515200,
+    "rangeRatio": 0.344138,
+    "rangePercent": 34.4138,
+    "high": 0.0000022816639411349993,
+    "low": 0.000001697492705595307
+  },
+  "dailyCandleCount7d": 1
+}

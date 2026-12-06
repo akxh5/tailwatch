@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "5pw5jABqGauY2eM34yij1UxvX2r1HGtkqyWRuZF9pump",
+  "symbol": "FEPE",
+  "name": "Pump Quantum Fepe",
+  "priceUsd": 0.0002186894254,
+  "fdvUsd": 218689.425432692,
+  "totalLiquidityUsd": 29980.81,
+  "volume24hUsd": 496918.072854296,
+  "numberOfPools": 2,
+  "poolsTruncated": false,
+  "topPool": {
+    "address": "2kL8RRToQjbs1n4oWzELA7G359Fmq4ADiMBrnzA8v8vj",
+    "name": "FEPE / SOL",
+    "liquidityUsd": 29980.81
+  },
+  "topPoolLiquidityShare": 1,
+  "topPoolLiquiditySharePercent": 100,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-05",
+    "timestamp": 1796428800,
+    "percentChange": 782.782,
+    "absPercentChange": 782.782,
+    "open": 0.00001571451695163672,
+    "close": 0.00013872493487976416
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-05",
+    "timestamp": 1796428800,
+    "rangeRatio": 20.671857,
+    "rangePercent": 2067.1857,
+    "high": 0.0003264849321551233,
+    "low": 0.00001506492620677218
+  },
+  "dailyCandleCount7d": 3
+}

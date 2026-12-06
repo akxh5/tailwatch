@@ -1,0 +1,35 @@
+{
+  "tokenAddress": "8qaUqpEvLPLL7Yy8Qrh9U3Bm2XfQgaHRRSc3iDe7pump",
+  "symbol": "P=NIS",
+  "name": "p=nis",
+  "priceUsd": 0.0003576664384,
+  "fdvUsd": 353445.2385239,
+  "totalLiquidityUsd": 363155.3,
+  "volume24hUsd": 2976161.51030974,
+  "numberOfPools": 200,
+  "poolsTruncated": true,
+  "topPool": {
+    "address": "HDdRBMyVg8BXH8Zwz3EYLhsBfssS3RDncM16xa16bypB",
+    "name": "P=NIS / SOL",
+    "liquidityUsd": 50094.25
+  },
+  "topPoolLiquidityShare": 0.137942,
+  "topPoolLiquiditySharePercent": 13.79,
+  "largestSingleDayPriceMove7d": {
+    "date": "2026-12-05",
+    "timestamp": 1796428800,
+    "percentChange": 1926.1698,
+    "absPercentChange": 1926.1698,
+    "open": 0.00002402315960592874,
+    "close": 0.00048675000621682283
+  },
+  "largestIntradayRange7d": {
+    "date": "2026-12-05",
+    "timestamp": 1796428800,
+    "rangeRatio": 96.706781,
+    "rangePercent": 9670.6781,
+    "high": 0.001733112870123168,
+    "low": 0.0000177378974510724
+  },
+  "dailyCandleCount7d": 2
+}
