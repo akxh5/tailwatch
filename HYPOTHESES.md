@@ -59,3 +59,35 @@ Among mid-age (`1–30d`) tokens, both tails of `volumeToLiquidity24h`—illiqui
 ## 3. Falsification / Calibration Plan
 - After `24h`, `72h`, and `7d` compares complete on the pre-registered mid-age batches, each hypothesis `H1–H6` will be evaluated using `node dist/index.js baselines`, `node dist/index.js metrics`, and `node dist/index.js diagnostics` (per-cohort ROC AUC + `SepAUC`).
 - Features whose `SepAUC < 0.55` (or inverted direction with `N >= 20` per outcome class) will be flagged for weight reduction or removal in a subsequent calibration commit.
+
+---
+
+## 4. Pre-Registration Addendum (`2026-12-06T20:27:00+05:30`)
+
+**Frozen scoring reference:** Git tag `scoring-frozen-2026-12-06` (commit `7155ae626a5567d56d6f6d800263db21903b3e8b`, anchored prior to any mid-age outcome evaluation).
+
+### 4.1 Hypothesis Hierarchy
+- **Primary Hypothesis:** `H6` (On-chain mint controls & composite `riskScore` discrimination on `72h` and `7d` mid-age outcomes).
+- **Secondary Hypotheses:** `H4` (mid-age structural & liquidity predictors) and `H5` (extreme volume-to-liquidity turnover tails).
+- **Exploratory Hypothesis:** `H3` (age-normalised velocity `txnsPerMinute`, `buyersPerMinute`, `volumePerMinuteUsd` and fixed-age-minute `< 1h` cohorts).
+- **Sanity Checks:** `H1` (age-gradient base rates across cohorts) and `H2` (within-cohort cumulative horizon accumulation `24h < 72h < 7d`) are designated strictly as descriptive sanity checks, not confirmatory hypothesis tests.
+
+### 4.2 Decision Criteria & Multiplicity Budget (Replacing `AUC >= 0.60`)
+The fixed `SepAUC >= 0.60` / `ROC AUC >= 0.65` point-estimate rule in Sections 2 (`H4`, `H6`) and 3 is superseded by a resampling uncertainty bar:
+- **AUC Criterion:** A signal or composite score passes discrimination only if its **95% stratified bootstrap confidence interval lower bound strictly exceeds `0.50`** (`CI_95_LB(AUC) > 0.50`, `>= 2,000` bootstrap replicates), alongside the `< 20` sample warning rule.
+- **Definition of "Elevated" for `H5`:** Either extreme `volumeToLiquidity24h` bin (`< 0.1x` illiquid/dead turnover or `> 15x` on `< $50k` liquidity) is considered "elevated" relative to the moderate-turnover reference bin (`0.2x–5x`) **only if all three conditions hold**:
+  1. Failure rate in the extreme bin is at least **`1.5×`** the failure rate of the moderate-turnover bin,
+  2. Minimum sample size of **`20` tokens per bin** (`n_extreme >= 20` and `n_moderate >= 20`), and
+  3. Two-sided **Fisher's exact test `p < 0.05`**.
+- **Explicit Number of Hypothesis Tests (`25` formal tests + `2` sanity checks):**
+  - `H6` (Primary): **4 tests** — composite `riskScore` AUC at `72h` and `7d` (`2` tests), plus pooled risky mint/extension control flag failure-rate difference vs. clean SPL mints at `72h` and `7d` (`2` tests).
+  - `H4` (Secondary): **14 tests** — `7` individual features (`totalLiquidityUsd`, `topPoolLiquidityShare`, `liquidityToFdv`, `largestIntradayRange7dPct`, `tokenAgeDays`, `top1HolderExclLpShare`, `top10HoldersExclLpShare`) evaluated independently at `72h` and `7d` (`7 × 2 = 14`).
+  - `H5` (Secondary): **4 tests** — `2` extreme turnover tails (`< 0.1x`, and `> 15x` on `< $50k` liquidity) vs. moderate (`0.2x–5x`) tested via Fisher's exact test at `72h` and `7d` (`2 × 2 = 4`).
+  - `H3` (Exploratory): **3 tests** — `txnsPerMinute`, `buyersPerMinute`, and `volumePerMinuteUsd` evaluated in the `< 1h` / fixed-age-minute cohort (`3 × 1 = 3`).
+  - `H1`, `H2` (Sanity checks): **2 descriptive ordering checks** (not counted as confirmatory tests).
+  - **Total formal tests:** `4 + 14 + 4 + 3 = 25` tests (with all p-values/CIs reported alongside unadjusted and multiplicity-aware context).
+
+### 4.3 Outcome & Recalibration Freeze Governance
+- **Outcome Threshold Lock:** The outcome classification rules in `src/scoringConfig.ts` (`outcomeRules`) **may not change after any mid-age outcomes are seen**.
+- **Post-Hoc Rule:** Any weight adjustment, feature addition/removal, or threshold recalibration proposed after viewing mid-age outcomes **must be explicitly labelled `post-hoc`** and **evaluated out-of-sample on a later held-out snapshot batch** collected after the calibration change.
+
