@@ -43,6 +43,24 @@ export interface BaselinesFile {
   buckets: AgeCohortBaseline[];
 }
 
+export function estimateSnapshotTokenAgeDays(
+  snapshotAgeDays: number | null | undefined,
+  compareAgeDays: number | null | undefined,
+  elapsedHours: number | null | undefined
+): number | null {
+  if (snapshotAgeDays !== null && snapshotAgeDays !== undefined) {
+    return snapshotAgeDays;
+  }
+  if (compareAgeDays !== null && compareAgeDays !== undefined) {
+    const elapsedDays =
+      elapsedHours !== null && elapsedHours !== undefined && elapsedHours > 0
+        ? elapsedHours / 24
+        : 0;
+    return Number(Math.max(0, compareAgeDays - elapsedDays).toFixed(2));
+  }
+  return null;
+}
+
 export function classifyAgeBucket(input: {
   tokenAgeDays?: number | null;
   dailyCandleCount7d?: number | null;
@@ -153,8 +171,11 @@ export function computeAndSaveBaselines(options: {
       if (entry.status !== "ok") continue;
       const snapTok = tokenMap.get(entry.tokenAddress);
       const ageBucket = classifyAgeBucket({
-        tokenAgeDays:
-          snapTok?.analysis.tokenAgeDays ?? entry.tokenAgeDays ?? null,
+        tokenAgeDays: estimateSnapshotTokenAgeDays(
+          snapTok?.analysis.tokenAgeDays,
+          entry.tokenAgeDays,
+          report.elapsedHours
+        ),
         dailyCandleCount7d: snapTok?.analysis.dailyCandleCount7d ?? null,
         source: snapTok?.source ?? entry.source,
       });

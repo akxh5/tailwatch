@@ -240,11 +240,12 @@ export function computeLargestIntradayRange(
 export async function analyzeSolanaToken(
   client: CoinGeckoClient,
   tokenAddress: string,
-  requestOptions?: RequestOptions & { nowMs?: number }
+  requestOptions?: RequestOptions & { nowMs?: number; maxPoolPages?: number }
 ): Promise<TokenAnalysisOutput> {
+  const maxPoolPages = requestOptions?.maxPoolPages ?? 10;
   const [tokenRes, poolsResult] = await Promise.all([
     client.getSolanaToken(tokenAddress, requestOptions),
-    client.getSolanaTokenPools(tokenAddress, 10, requestOptions).catch((err) => {
+    client.getSolanaTokenPools(tokenAddress, maxPoolPages, requestOptions).catch((err) => {
       if (err instanceof NotFoundError) {
         return { pools: [] as PoolResource[], truncated: false };
       }

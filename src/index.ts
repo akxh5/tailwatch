@@ -9,7 +9,13 @@ import {
   loadBaselines,
 } from "./baselines.js";
 import { DiskCache } from "./cache.js";
-import { ApiError, CoinGeckoClient, NotFoundError, RateLimitError } from "./client.js";
+import {
+  ApiError,
+  BudgetExhaustedError,
+  CoinGeckoClient,
+  NotFoundError,
+  RateLimitError,
+} from "./client.js";
 import {
   extractTransferHookProgramId,
   lookupOtterSecVerification,
@@ -24,6 +30,7 @@ import {
   scoreTokenAnalysis,
   type TokenRiskScoreOutput,
 } from "./scorer.js";
+import { createTailwatchServer } from "./server.js";
 import {
   compareSnapshot,
   createSnapshot,
@@ -57,6 +64,7 @@ function printUsage(): void {
       "  tailwatch diagnostics <snap> <cmp>...      Print per-cohort single-feature AUC & medians for failed vs surviving (--json)",
       "  tailwatch baselines                        Compute age-cohort failure baselines across all snapshots/comparisons -> baselines.json (--json)",
       "  tailwatch ottersec <program-id>            Query OtterSec verification API for a program ID (--no-cache)",
+      "  tailwatch serve [--port=3000]              Start Tailwatch HTTP API server (/api/health, /api/score/:address, /api/feed, /api/study)",
     ].join("\n")
   );
 }
@@ -556,6 +564,21 @@ async function handleOtterSecCommand(args: string[]): Promise<number> {
 }
 
 function reportError(err: unknown, targetLabel: string): number {
+  if (err instanceof BudgetExhaustedError) {
+    console.error(
+      JSON.stringify(
+        {
+          error: "BUDGET_EXHAUSTED",
+          status: 503,
+          message: err.message,
+        },
+        null,
+        2
+      )
+    );
+    return 1;
+  }
+
   if (err instanceof NotFoundError) {
     console.error(
       JSON.stringify(
@@ -661,6 +684,29 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
 
     if (command === "ottersec") {
       return await handleOtterSecCommand(rest);
+    }
+
+    if (command === "serve") {
+      const portOpt = parseNumericOption(rest, "--port");
+      const hostArg = rest.find((a) => a.startsWith("--host="));
+      const host = hostArg ? hostArg.slice("--host=".length) : undefined;
+      const srv = createTailwatchServer({
+        ...(portOpt.value !== undefined && Number.isFinite(portOpt.value)
+          ? { port: portOpt.value }
+          : {}),
+        ...(host ? { host } : {}),
+      });
+      const bound = await srv.start();
+      console.log(`Tailwatch HTTP server listening on http://${bound.host}:${bound.port}`);
+      await new Promise<void>((resolve) => {
+        const shutdown = async () => {
+          await srv.stop();
+          resolve();
+        };
+        process.once("SIGINT", () => void shutdown());
+        process.once("SIGTERM", () => void shutdown());
+      });
+      return 0;
     }
 
     const bypassCache = args.includes("--no-cache");

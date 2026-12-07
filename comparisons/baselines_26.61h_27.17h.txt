@@ -1,0 +1,13 @@
+Baselines generated: 2026-12-07T11:00:16.122Z
+Effective sample size: N = 181 (failed=156, surviving=25)
+
+AgeBucket | EffN | Collapsed | Dead | Failed | Surviving | FailureRate | Note              
+----------+------+-----------+------+--------+-----------+-------------+-------------------
+under 1h  | 160  | 38        | 113  | 151    | 9         | 94.4%       | WARN <20 fail/surv
+1-6h      | 1    | 1         | 0    | 1      | 0         | 100.0%      | WARN <20 fail/surv
+6-24h     | 2    | 1         | 0    | 1      | 1         | 50.0%       | WARN <20 fail/surv
+1-7d      | 4    | 3         | 0    | 3      | 1         | 75.0%       | WARN <20 fail/surv
+7-30d     | 2    | 0         | 0    | 0      | 2         | 0.0%        | WARN <20 fail/surv
+30d+      | 12   | 0         | 0    | 0      | 12        | 0.0%        | WARN <20 fail/surv
+
+WARNING: Low sample size (<20 failures or <20 survivors) in cohort(s): under 1h (fail=151, surv=9), 1-6h (fail=1, surv=0), 6-24h (fail=1, surv=1), 1-7d (fail=3, surv=1), 7-30d (fail=0, surv=2), 30d+ (fail=0, surv=12)

@@ -6,6 +6,13 @@ import type {
   PoolsResponse,
   TokenResponse,
 } from "./types.js";
+import {
+  BudgetExhaustedError,
+  consumeDailyCallBudget,
+  DEFAULT_USAGE_FILE,
+} from "./usage.js";
+
+export { BudgetExhaustedError };
 
 export const DEFAULT_BASE_URL = "https://pro-api.coingecko.com/api/v3";
 
@@ -59,6 +66,10 @@ export interface CoinGeckoClientOptions extends RetryOptions {
   fetchFn?: typeof fetch;
   /** Disk cache instance. Defaults to a DiskCache when using real fetch, or disabled when mock fetchFn is provided. */
   cache?: DiskCache | null;
+  /** Path to `.cache/usage.json` for real-time daily call budget enforcement. Null disables disk usage tracking. */
+  usageFilePath?: string | null;
+  /** Daily CoinGecko call budget cap (defaults to DAILY_CALL_BUDGET env var; null = unlimited). */
+  dailyCallBudget?: number | null;
 }
 
 export interface RequestOptions {
@@ -125,8 +136,11 @@ export class CoinGeckoClient {
   private readonly maxDelayMs: number;
   private readonly sleepFn: (ms: number) => Promise<void>;
   private readonly randomFn: () => number;
+  private readonly usageFilePath: string | null;
+  private readonly dailyCallBudget: number | null | undefined;
   private apiCallCount = 0;
   private cacheHitCount = 0;
+  private persistedCallCount = 0;
 
   constructor(options: CoinGeckoClientOptions) {
     if (!options.apiKey || !options.apiKey.trim()) {
@@ -141,6 +155,13 @@ export class CoinGeckoClient {
         : options.fetchFn
           ? null
           : new DiskCache();
+    this.usageFilePath =
+      options.usageFilePath !== undefined
+        ? options.usageFilePath
+        : options.fetchFn
+          ? null
+          : DEFAULT_USAGE_FILE;
+    this.dailyCallBudget = options.dailyCallBudget;
     this.maxRetries = options.maxRetries ?? 4;
     this.baseDelayMs = options.baseDelayMs ?? 1000;
     this.maxDelayMs = options.maxDelayMs ?? 30000;
@@ -148,10 +169,11 @@ export class CoinGeckoClient {
     this.randomFn = options.randomFn ?? Math.random;
   }
 
-  getUsageStats(): { apiCalls: number; cacheHits: number } {
+  getUsageStats(): { apiCalls: number; cacheHits: number; persistedCalls: number } {
     return {
       apiCalls: this.apiCallCount,
       cacheHits: this.cacheHitCount,
+      persistedCalls: this.persistedCallCount,
     };
   }
 
@@ -181,6 +203,15 @@ export class CoinGeckoClient {
     }
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
+      if (this.usageFilePath !== null) {
+        consumeDailyCallBudget({
+          filePath: this.usageFilePath,
+          budgetLimit: this.dailyCallBudget,
+          count: 1,
+        });
+        this.persistedCallCount++;
+      }
+
       let response: Response;
       try {
         this.apiCallCount++;

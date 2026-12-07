@@ -1,5 +1,10 @@
 import fs from "node:fs";
-import { AGE_COHORTS, classifyAgeBucket, type AgeCohort } from "./baselines.js";
+import {
+  AGE_COHORTS,
+  classifyAgeBucket,
+  estimateSnapshotTokenAgeDays,
+  type AgeCohort,
+} from "./baselines.js";
 import {
   buildRawFeatures,
   type SnapshotCompareReport,
@@ -229,7 +234,11 @@ export function computeDiagnostics(pairs: DiagnosticPairInput[]): DiagnosticsRep
           }
         : computedRaw;
       const ageCohort = classifyAgeBucket({
-        tokenAgeDays: raw.tokenAgeDays ?? cmp.tokenAgeDays ?? null,
+        tokenAgeDays: estimateSnapshotTokenAgeDays(
+          raw.tokenAgeDays,
+          cmp.tokenAgeDays,
+          pair.compare.elapsedHours
+        ),
         dailyCandleCount7d: raw.dailyCandleCount7d,
         source: token.source,
       });

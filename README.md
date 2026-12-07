@@ -11,6 +11,7 @@ Solana token market-structure, on-chain control, and survival telemetry CLI buil
   - `snapshot` supports `--min-age-days`, `--max-age-days`, `--age-minutes-min`, `--age-minutes-max`, `--min-liquidity`, and `--max-liquidity` with deduplication across prior `snapshots/*.json`.
   - `compare` supports `24h`, `72h`, and `7d` outcome windows (`collapsed`, `dead`, `migrated`, `stable`) with configurable rules in `src/scoringConfig.ts`.
   - `baselines`, `metrics`, and `diagnostics` report age-cohort failure rates, decile precision/recall, single-feature ROC AUC (including age-normalised `txnsPerMinute`, `buyersPerMinute`, `volumePerMinuteUsd`), effective sample size `N`, and `< 20` low-sample warnings.
+- **HTTP API Server (`src/server.ts`, `tailwatch serve`)**: Exposes `/api/health`, `/api/score/:address` (`?deep=1` optional), lazy `/api/feed` (`>= 30` min refresh interval), and `/api/study` (`baselines.json` + latest decile tables), with server-side secret redaction, global `DAILY_CALL_BUDGET` tracking in `.cache/usage.json` (`503 BUDGET_EXHAUSTED` or stale cache fallback), per-IP rate limiting, `15s` request timeouts, `60–300s` TTL cache, and env-configurable CORS.
 - **Pre-Registered Empirical Evaluation (`HYPOTHESES.md`, `comparisons/compare_schedule.json`)**: Frozen scoring baseline tagged at `scoring-frozen-2026-12-06` prior to mid-age outcome resolution.
 
 ## Existing (EPIC)

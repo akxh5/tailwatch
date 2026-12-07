@@ -1,0 +1,28 @@
+Snapshot: snapshots/snapshot_2026-12-06T08-20-30-897Z.json
+Compare:  comparisons/compare_082030_26.61h.json
+Elapsed:  26.61h
+Effective sample size: N = 100/100 (failed=81 [81%], surviving=19)
+Breakdown: collapsed=28, dead=53, migrated=2, stable=17
+WARNING: Low sample size (<20 failed or <20 surviving: failed=81, surviving=19).
+
+Outcome & Failure Rate by Score Decile (Effective N = 100):
+Decile | Count | Collapsed | Dead | Failed | Migrated | Stable | Collapse% | Failed%
+-------+-------+-----------+------+--------+----------+--------+-----------+--------
+0-10   | 6     | 0         | 0    | 0      | 0        | 6      | 0.0%      | 0.0%   
+10-20  | 5     | 0         | 0    | 0      | 0        | 5      | 0.0%      | 0.0%   
+20-30  | 3     | 0         | 0    | 0      | 0        | 3      | 0.0%      | 0.0%   
+30-40  | 3     | 2         | 0    | 2      | 0        | 1      | 66.7%     | 66.7%  
+40-50  | 1     | 1         | 0    | 1      | 0        | 0      | 100.0%    | 100.0% 
+50-60  | 14    | 3         | 9    | 12     | 0        | 2      | 21.4%     | 85.7%  
+60-70  | 16    | 7         | 9    | 16     | 0        | 0      | 43.8%     | 100.0% 
+70-80  | 46    | 12        | 33   | 45     | 1        | 0      | 26.1%     | 97.8%  
+80-90  | 4     | 3         | 0    | 3      | 1        | 0      | 75.0%     | 75.0%  
+90-100 | 2     | 0         | 2    | 2      | 0        | 0      | 0.0%      | 100.0% 
+
+Precision & Recall by Score Cutoff (target=failed, Effective N = 100):
+Cutoff | PredPos | TP | FP | FN | TN | Precision | Recall | F1   
+-------+---------+----+----+----+----+-----------+--------+------
+>= 40  | 83      | 79 | 4  | 2  | 15 | 95.2%     | 97.5%  | 0.963
+>= 50  | 82      | 78 | 4  | 3  | 15 | 95.1%     | 96.3%  | 0.957
+>= 60  | 68      | 66 | 2  | 15 | 17 | 97.1%     | 81.5%  | 0.886
+>= 75  | 43      | 42 | 1  | 39 | 18 | 97.7%     | 51.9%  | 0.677
