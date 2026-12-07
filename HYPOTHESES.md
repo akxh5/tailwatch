@@ -90,4 +90,5 @@ The fixed `SepAUC >= 0.60` / `ROC AUC >= 0.65` point-estimate rule in Sections 2
 ### 4.3 Outcome & Recalibration Freeze Governance
 - **Outcome Threshold Lock:** The outcome classification rules in `src/scoringConfig.ts` (`outcomeRules`) **may not change after any mid-age outcomes are seen**.
 - **Post-Hoc Rule:** Any weight adjustment, feature addition/removal, or threshold recalibration proposed after viewing mid-age outcomes **must be explicitly labelled `post-hoc`** and **evaluated out-of-sample on a later held-out snapshot batch** collected after the calibration change.
+- **Analysis-Bugfix Note (`2026-12-07`):** Before any mid-age (`1–30d`) outcomes were computed, cohort attribution in `src/baselines.ts` and `src/diagnostics.ts` (`estimateSnapshotTokenAgeDays`) was fixed to subtract `elapsedHours / 24` when falling back to compare-time `entry.tokenAgeDays` on early snapshots lacking snapshot-time `tokenAgeDays` (`07-45-12`, `08-01-23`), preventing `~27h`-rescanned `< 1h` new-pool tokens from being misbucketed into `1-7d`; `src/scoringConfig.ts` scoring weights and `outcomeRules` were untouched.
 
