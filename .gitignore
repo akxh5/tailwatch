@@ -6,4 +6,5 @@ snapshots/
 .env.local
 .env.*.local
 *.log
+*.tsbuildinfo
 .DS_Store

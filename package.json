@@ -10,6 +10,7 @@
   "scripts": {
     "build": "tsc",
     "start": "tsx src/index.ts",
+    "start:api": "node dist/index.js serve",
     "serve": "tsx src/index.ts serve",
     "test": "tsx --test tests/*.test.ts"
   },

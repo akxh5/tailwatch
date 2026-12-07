@@ -64,7 +64,7 @@ function round(val: number, decimals = 4): number {
  * Defaults to target="failed" (collapsed || dead).
  */
 export function computeMetrics(
-  snapshot: SnapshotFile,
+  snapshot: SnapshotFile | null,
   compare: SnapshotCompareReport,
   meta: {
     snapshotFile: string;
@@ -77,7 +77,7 @@ export function computeMetrics(
   const target: MetricTarget = meta.target ?? "failed";
 
   const scoreByAddr = new Map<string, number>();
-  for (const token of snapshot.tokens) {
+  for (const token of snapshot?.tokens ?? []) {
     scoreByAddr.set(token.analysis.tokenAddress, token.score.riskScore);
   }
 
@@ -191,7 +191,7 @@ export function computeMetrics(
       ? round((failedCount / evaluated.length) * 100, 2)
       : null;
 
-  const startMs = Date.parse(snapshot.createdAt);
+  const startMs = Date.parse(snapshot?.createdAt ?? compare.snapshotCreatedAt ?? "");
   const endMs = Date.parse(compare.comparedAt);
   const elapsedHours =
     compare.elapsedHours ??

@@ -550,8 +550,8 @@ export function buildStudySummary(options: {
   for (const { file, report } of [...latestBySnapshot.values()].reverse()) {
     const snap =
       snapshotMap.get(report.snapshotFile) ??
-      snapshotMap.get(path.resolve(report.snapshotFile));
-    if (!snap) continue;
+      snapshotMap.get(path.resolve(report.snapshotFile)) ??
+      null;
     latestComparisons.push(
       computeMetrics(snap, report, {
         snapshotFile: report.snapshotFile,
@@ -658,7 +658,8 @@ export interface TailwatchHttpServer {
 export function createTailwatchServer(
   options: TailwatchServerOptions = {}
 ): TailwatchHttpServer {
-  const host = options.host ?? process.env.HOST ?? "127.0.0.1";
+  const defaultHost = process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
+  const host = options.host ?? process.env.HOST ?? defaultHost;
   const port = options.port ?? Number(process.env.PORT ?? DEFAULT_SERVER_PORT);
   const corsOrigin =
     options.corsOrigin ?? process.env.CORS_ORIGIN ?? process.env.TAILWATCH_CORS_ORIGIN ?? "*";

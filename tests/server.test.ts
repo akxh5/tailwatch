@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import { CoinGeckoClient, NotFoundError, RateLimitError } from "../src/client.js";
 import { scoreTokenAnalysis } from "../src/scorer.js";
 import {
+  buildStudySummary,
   createTailwatchServer,
   formatApiScoreResponse,
   isValidSolanaAddress,
@@ -542,6 +543,71 @@ describe("Tailwatch HTTP API server", () => {
       const staleCached = await dispatch2(`/api/score/${VALID_MINT}`);
       assert.equal(staleCached.status, 200);
       assert.equal(staleCached.headers.get("x-cache"), "STALE-BUDGET");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("buildStudySummary works cleanly when gitignored snapshots directory is absent", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tailwatch-study-nosnap-"));
+    try {
+      const comparisonsDir = path.join(tmpDir, "comparisons");
+      const baselinesFile = path.join(tmpDir, "baselines.json");
+      fs.mkdirSync(comparisonsDir, { recursive: true });
+      fs.writeFileSync(
+        baselinesFile,
+        JSON.stringify({
+          generatedAt: "2026-12-07T00:00:00Z",
+          snapshotsUsed: ["snapshots/s1.json"],
+          comparisonsUsed: ["comparisons/c1.json"],
+          effectiveSampleSize: 2,
+          totalFailed: 1,
+          totalSurviving: 1,
+          lowSampleWarning: true,
+          buckets: [],
+        })
+      );
+      fs.writeFileSync(
+        path.join(comparisonsDir, "compare_c1.json"),
+        JSON.stringify({
+          snapshotFile: "snapshots/s1.json",
+          snapshotCreatedAt: "2026-12-06T08:00:00Z",
+          comparedAt: "2026-12-07T10:00:00Z",
+          elapsedHours: 26,
+          outcomeWindow: "24h",
+          entries: [
+            {
+              tokenAddress: "A",
+              status: "ok",
+              originalScore: 75,
+              outcome: "collapsed",
+              collapsed: true,
+              dead: false,
+              failed: true,
+            },
+            {
+              tokenAddress: "B",
+              status: "ok",
+              originalScore: 15,
+              outcome: "stable",
+              collapsed: false,
+              dead: false,
+              failed: false,
+            },
+          ],
+        })
+      );
+
+      const summary = buildStudySummary({
+        snapshotsDir: path.join(tmpDir, "missing-snapshots"),
+        comparisonsDir,
+        baselinesFile,
+      });
+
+      assert.equal(summary.baselines?.effectiveSampleSize, 2);
+      assert.equal(summary.latestComparisons.length, 1);
+      assert.equal(summary.latestMetrics?.evaluatedCount, 2);
+      assert.equal(summary.latestMetrics?.failedCount, 1);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
