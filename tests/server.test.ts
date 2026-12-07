@@ -236,6 +236,7 @@ describe("Tailwatch HTTP API server", () => {
       rateLimitWindowMs: 60_000,
       rateLimitMaxRequests: 25,
       feedCacheFile: path.join(tmpDir, "feed.json"),
+      enableDeep: true,
       usageFile: path.join(tmpDir, "usage.json"),
       dailyCallBudget: 100,
       logger: (line) => logs.push(line),
@@ -609,6 +610,47 @@ describe("Tailwatch HTTP API server", () => {
       assert.equal(summary.latestMetrics?.evaluatedCount, 2);
       assert.equal(summary.latestMetrics?.failedCount, 1);
     } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("defaults ENABLE_DEEP to false in production and returns {error:'DEEP_SCAN_DISABLED'} for ?deep=1", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tailwatch-nodeep-"));
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevEnableDeep = process.env.ENABLE_DEEP;
+    try {
+      delete process.env.ENABLE_DEEP;
+      process.env.NODE_ENV = "production";
+
+      const srv = createTailwatchServer({
+        feedCacheFile: path.join(tmpDir, "feed.json"),
+        usageFile: path.join(tmpDir, "usage.json"),
+        scoreTokenFn: async (address, { deep, baselines }) => {
+          const scored = scoreTokenAnalysis(makeSampleAnalysis(address), { baselines });
+          return formatApiScoreResponse(scored, deep);
+        },
+      });
+      const dispatch = createTestDispatcher(srv.server);
+
+      const healthRes = await dispatch("/api/health");
+      assert.equal(healthRes.status, 200);
+      assert.equal(((await healthRes.json()) as { deepScanEnabled: boolean }).deepScanEnabled, false);
+
+      // Normal scan still succeeds
+      const okRes = await dispatch(`/api/score/${VALID_MINT}`);
+      assert.equal(okRes.status, 200);
+
+      // ?deep=1 returns 403 {error:"DEEP_SCAN_DISABLED", message}
+      const deepRes = await dispatch(`/api/score/${VALID_MINT}?deep=1`);
+      assert.equal(deepRes.status, 403);
+      const body = (await deepRes.json()) as { error: string; message: string };
+      assert.equal(body.error, "DEEP_SCAN_DISABLED");
+      assert.ok(body.message.includes("ENABLE_DEEP"));
+    } finally {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+      if (prevEnableDeep === undefined) delete process.env.ENABLE_DEEP;
+      else process.env.ENABLE_DEEP = prevEnableDeep;
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });

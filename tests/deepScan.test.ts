@@ -3,9 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
+  DEFAULT_DEEP_CLONE_TIMEOUT_MS,
+  DEFAULT_MAX_REPO_BYTES,
   extractTransferHookProgramId,
   lookupOtterSecVerification,
   parseRepoUrlAndCommit,
+  resolveDeepCloneTimeoutMs,
+  resolveEnableDeep,
+  resolveMaxRepoBytes,
   runDeepScan,
   sanitizeDeepText,
 } from "../src/deepScan.js";
@@ -300,5 +305,86 @@ pub struct HookState {
     assert.ok(deep.controlFlags.includes("scanned default branch, commit unknown"));
     assert.ok(deep.controlFlags.includes("non-Anchor program (EPIC scan skipped)"));
     assert.ok(deep.message.includes("scanned default branch, commit unknown"));
+  });
+
+  it("enforces ENABLE_DEEP production default false, 30s clone timeout default, 50 MB repo cap, and concurrency of 1", async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevEnableDeep = process.env.ENABLE_DEEP;
+    try {
+      delete process.env.ENABLE_DEEP;
+      process.env.NODE_ENV = "production";
+      assert.equal(resolveEnableDeep(), false);
+      process.env.ENABLE_DEEP = "true";
+      assert.equal(resolveEnableDeep(), true);
+      process.env.ENABLE_DEEP = "false";
+      process.env.NODE_ENV = "development";
+      assert.equal(resolveEnableDeep(), false);
+    } finally {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+      if (prevEnableDeep === undefined) delete process.env.ENABLE_DEEP;
+      else process.env.ENABLE_DEEP = prevEnableDeep;
+    }
+
+    assert.equal(DEFAULT_DEEP_CLONE_TIMEOUT_MS, 30_000);
+    assert.equal(resolveDeepCloneTimeoutMs(), 30_000);
+    assert.equal(DEFAULT_MAX_REPO_BYTES, 50 * 1024 * 1024);
+    assert.equal(resolveMaxRepoBytes(), 50 * 1024 * 1024);
+
+    // 1. Repo size limit enforcement aborts before EPIC runs
+    const mint = makeMint({
+      extensions: [{ extension: "transferHook", state: { programId: "HugeRepo111" } }],
+    });
+    let epicInvoked = false;
+    const bigResult = await runDeepScan(mint.mintAddress, {
+      mint,
+      maxRepoBytes: 512,
+      otterSecFetchFn: async () =>
+        makeJsonResponse(200, {
+          is_verified: true,
+          repo_url: "https://github.com/example/huge",
+          commit: "abcdef1234567",
+        }),
+      cloneFn: (_repoUrl, _commit, destDir, timeoutMs) => {
+        assert.equal(timeoutMs, 30_000);
+        fs.mkdirSync(destDir, { recursive: true });
+        fs.writeFileSync(path.join(destDir, "blob.bin"), Buffer.alloc(1024, 1));
+      },
+      epicRunner: () => {
+        epicInvoked = true;
+        return "[]";
+      },
+    });
+    assert.equal(epicInvoked, false);
+    assert.equal(bigResult.status, "scan_error");
+    assert.ok(bigResult.message.includes("exceeds max allowed size"));
+
+    // 2. Process-wide concurrency=1 serialization
+    let active = 0;
+    let maxObserved = 0;
+    const makeDelayScan = (id: string) =>
+      runDeepScan(mint.mintAddress, {
+        mint,
+        otterSecFetchFn: async () => {
+          active++;
+          maxObserved = Math.max(maxObserved, active);
+          await new Promise((r) => setTimeout(r, 30));
+          active--;
+          return makeJsonResponse(200, {
+            is_verified: false,
+            message: `unverified-${id}`,
+          });
+        },
+      });
+
+    const [r1, r2, r3] = await Promise.all([
+      makeDelayScan("1"),
+      makeDelayScan("2"),
+      makeDelayScan("3"),
+    ]);
+    assert.equal(maxObserved, 1);
+    assert.equal(r1.status, "unverified");
+    assert.equal(r2.status, "unverified");
+    assert.equal(r3.status, "unverified");
   });
 });

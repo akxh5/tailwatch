@@ -11,6 +11,8 @@ import {
 import { DiskCache } from "./cache.js";
 import { CoinGeckoClient, NotFoundError, RateLimitError } from "./client.js";
 import {
+  resolveDeepCloneTimeoutMs,
+  resolveEnableDeep,
   runDeepScan,
   sanitizeDeepText,
   type DeepScanResult,
@@ -137,6 +139,7 @@ export interface TailwatchServerOptions {
   feedRefreshIntervalMs?: number;
   feedCacheFile?: string;
   feedCount?: number;
+  enableDeep?: boolean;
   usageFile?: string;
   dailyCallBudget?: number | null;
   snapshotsDir?: string;
@@ -676,6 +679,11 @@ export function createTailwatchServer(
   const feedRefreshIntervalMs = resolveFeedRefreshIntervalMs(options.feedRefreshIntervalMs);
   const feedCacheFile = options.feedCacheFile ?? DEFAULT_FEED_CACHE_FILE;
   const feedCount = options.feedCount ?? DEFAULT_FEED_COUNT;
+  const enableDeep = resolveEnableDeep(options.enableDeep);
+  const deepTimeoutMs =
+    options.requestTimeoutMs !== undefined
+      ? requestTimeoutMs
+      : Math.max(requestTimeoutMs, resolveDeepCloneTimeoutMs() + 15_000);
   const usageFile = options.usageFile ?? DEFAULT_USAGE_FILE;
   const dailyCallBudget = resolveDailyCallBudget(options.dailyCallBudget);
   const snapshotsDir = options.snapshotsDir ?? DEFAULT_SNAPSHOTS_DIR;
@@ -849,6 +857,13 @@ export function createTailwatchServer(
       return;
     }
 
+    const effectiveTimeoutMs =
+      pathname.startsWith("/api/score/") &&
+      urlObj.searchParams.get("deep") === "1" &&
+      enableDeep
+        ? deepTimeoutMs
+        : requestTimeoutMs;
+
     try {
       await runWithTimeout(
         (async () => {
@@ -867,6 +882,7 @@ export function createTailwatchServer(
                 timestamp: new Date(nowFn()).toISOString(),
                 cacheTtlSeconds,
                 requestTimeoutSeconds: Math.round(requestTimeoutMs / 1000),
+                deepScanEnabled: enableDeep,
                 dailyBudget: budgetStatus,
                 feed: {
                   ready: cachedFeed !== null,
@@ -920,6 +936,16 @@ export function createTailwatchServer(
             }
 
             const includeDeep = urlObj.searchParams.get("deep") === "1";
+            if (includeDeep && !enableDeep) {
+              sendError(
+                res,
+                403,
+                "DEEP_SCAN_DISABLED",
+                "Deep repository scanning is disabled on this server (ENABLE_DEEP=false).",
+                rlHeaders
+              );
+              return;
+            }
             const cacheKey = `${address}:deep=${includeDeep ? "1" : "0"}`;
             const now = nowFn();
             const hit = scoreCache.get(cacheKey);
@@ -1047,7 +1073,7 @@ export function createTailwatchServer(
             rlHeaders
           );
         })(),
-        requestTimeoutMs
+        effectiveTimeoutMs
       );
     } catch (err) {
       if (err instanceof RequestTimeoutError) {

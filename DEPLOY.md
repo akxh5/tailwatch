@@ -44,6 +44,9 @@ docker run --rm -p 3000:3000 \
 | `TAILWATCH_RATE_LIMIT_MAX` | No | `60` | Per-IP requests per window |
 | `TAILWATCH_RATE_LIMIT_WINDOW_MS` | No | `60000` | Per-IP rate-limit window (ms) |
 | `TAILWATCH_TRUST_PROXY` | PaaS behind proxy | `0` | Set `1` behind reverse proxies so rate-limiting uses `X-Forwarded-For` |
+| `ENABLE_DEEP` | No | `false` (`NODE_ENV=production`) / `true` (dev) | Enables `?deep=1` repository cloning & `@solana-epic/cli` scanning (concurrency `1`); returns `403 {error:"DEEP_SCAN_DISABLED"}` when disabled |
+| `DEEP_CLONE_TIMEOUT_MS` | No | `30000` | Maximum shallow `git clone` / `fetch` duration (ms) for deep scans |
+| `DEEP_MAX_REPO_MB` | No | `50` | Maximum cloned repository size (MB) before aborting deep scan |
 
 ---
 

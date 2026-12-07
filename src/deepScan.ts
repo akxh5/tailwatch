@@ -7,6 +7,86 @@ import { DiskCache } from "./cache.js";
 import { getSolanaMintAccount, type SolanaMintInfo } from "./solanaRpc.js";
 
 export const DEFAULT_OTTERSEC_API_URL = "https://verify.osec.io";
+export const DEFAULT_DEEP_CLONE_TIMEOUT_MS = 30_000;
+export const DEFAULT_MAX_REPO_BYTES = 50 * 1024 * 1024; // 50 MB
+
+export function resolveEnableDeep(override?: boolean): boolean {
+  if (override !== undefined) return override;
+  const raw = process.env.ENABLE_DEEP ?? process.env.TAILWATCH_ENABLE_DEEP;
+  if (raw !== undefined && raw.trim() !== "") {
+    const norm = raw.trim().toLowerCase();
+    if (["1", "true", "yes", "on"].includes(norm)) return true;
+    if (["0", "false", "no", "off"].includes(norm)) return false;
+  }
+  return process.env.NODE_ENV !== "production";
+}
+
+export function resolveDeepCloneTimeoutMs(override?: number): number {
+  if (override !== undefined && Number.isFinite(override) && override > 0) {
+    return Math.round(override);
+  }
+  const raw = process.env.DEEP_CLONE_TIMEOUT_MS;
+  if (raw !== undefined && raw.trim() !== "") {
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed) && parsed > 0) return Math.round(parsed);
+  }
+  return DEFAULT_DEEP_CLONE_TIMEOUT_MS;
+}
+
+export function resolveMaxRepoBytes(override?: number): number {
+  if (override !== undefined && Number.isFinite(override) && override > 0) {
+    return Math.round(override);
+  }
+  const rawMb = process.env.DEEP_MAX_REPO_MB;
+  if (rawMb !== undefined && rawMb.trim() !== "") {
+    const mb = Number(rawMb);
+    if (Number.isFinite(mb) && mb > 0) return Math.round(mb * 1024 * 1024);
+  }
+  return DEFAULT_MAX_REPO_BYTES;
+}
+
+/**
+ * Computes recursive disk size in bytes for `dir` (ignoring symlinks to avoid loops).
+ */
+export function computeDirectorySizeBytes(dir: string): number {
+  let total = 0;
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  for (const entry of entries) {
+    if (entry.isSymbolicLink()) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      total += computeDirectorySizeBytes(full);
+    } else if (entry.isFile()) {
+      try {
+        total += fs.lstatSync(full).size;
+      } catch {
+        // ignore vanished file
+      }
+    }
+  }
+  return total;
+}
+
+// Global FIFO mutex enforcing deep-scan concurrency of 1 across callers.
+let deepScanLockTail: Promise<void> = Promise.resolve();
+async function withDeepScanConcurrencyOne<T>(fn: () => Promise<T>): Promise<T> {
+  const prev = deepScanLockTail;
+  let release!: () => void;
+  deepScanLockTail = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
+}
 
 export interface OtterSecVerificationInfo {
   programId: string;
@@ -514,7 +594,8 @@ function resolveEpicCliScript(): string {
 function cloneShallowNoScripts(
   repoUrl: string,
   commit: string | null,
-  destDir: string
+  destDir: string,
+  timeoutMs = DEFAULT_DEEP_CLONE_TIMEOUT_MS
 ): void {
   execFileSync(
     "git",
@@ -531,7 +612,7 @@ function cloneShallowNoScripts(
     ],
     {
       stdio: ["ignore", "pipe", "pipe"],
-      timeout: 60_000,
+      timeout: timeoutMs,
     }
   );
 
@@ -550,12 +631,12 @@ function cloneShallowNoScripts(
           "origin",
           commit,
         ],
-        { stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 }
+        { stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs }
       );
       execFileSync(
         "git",
         ["-C", destDir, "-c", "core.hooksPath=/dev/null", "checkout", "--detach", commit],
-        { stdio: ["ignore", "pipe", "pipe"], timeout: 15_000 }
+        { stdio: ["ignore", "pipe", "pipe"], timeout: Math.min(timeoutMs, 15_000) }
       );
     } catch {
       // Keep default shallow HEAD if historical commit is not reachable via shallow fetch
@@ -621,19 +702,34 @@ export interface DeepScanOptions {
   otterSecFetchFn?: typeof fetch;
   cache?: DiskCache | null;
   bypassCache?: boolean;
-  cloneFn?: (repoUrl: string, commit: string | null, destDir: string) => void;
+  cloneTimeoutMs?: number;
+  maxRepoBytes?: number;
+  cloneFn?: (
+    repoUrl: string,
+    commit: string | null,
+    destDir: string,
+    timeoutMs?: number
+  ) => void;
   epicRunner?: (programDir: string, repoDir: string) => string;
 }
 
 /**
  * Runs a deep transfer-hook inspection for a Solana mint address:
- * 1. Reads mint account for a Transfer Hook program ID.
- * 2. Checks OtterSec verification API (`verify.osec.io/status/{programId}`).
- * 3. If verified, shallow-clones into a temp dir (no builds/scripts/installs),
- *    locates Anchor program source(s), and runs `@solana-epic/cli` audit.
- * 4. Strips all temp paths and secrets before returning.
+ * 1. Enforces process-wide concurrency of 1, clone timeout (30s default), and max repo size (50 MB default).
+ * 2. Reads mint account for a Transfer Hook program ID.
+ * 3. Checks OtterSec verification API (`verify.osec.io/status/{programId}`).
+ * 4. If verified, shallow-clones into a temp dir (no builds/scripts/installs),
+ *    verifies size <= maxRepoBytes, locates Anchor program source(s), and runs `@solana-epic/cli` audit.
+ * 5. Strips all temp paths and secrets before returning.
  */
 export async function runDeepScan(
+  mintAddress: string,
+  options: DeepScanOptions = {}
+): Promise<DeepScanResult> {
+  return await withDeepScanConcurrencyOne(() => runDeepScanInternal(mintAddress, options));
+}
+
+async function runDeepScanInternal(
   mintAddress: string,
   options: DeepScanOptions = {}
 ): Promise<DeepScanResult> {
@@ -695,10 +791,20 @@ export async function runDeepScan(
 
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tailwatch-deep-"));
   const repoDir = path.join(tmpRoot, "repo");
+  const cloneTimeoutMs = resolveDeepCloneTimeoutMs(options.cloneTimeoutMs);
+  const maxRepoBytes = resolveMaxRepoBytes(options.maxRepoBytes);
 
   try {
     const cloneFn = options.cloneFn ?? cloneShallowNoScripts;
-    cloneFn(verification.repoUrl, verification.commit, repoDir);
+    cloneFn(verification.repoUrl, verification.commit, repoDir, cloneTimeoutMs);
+    const repoSizeBytes = computeDirectorySizeBytes(repoDir);
+    if (repoSizeBytes > maxRepoBytes) {
+      const actualMb = (repoSizeBytes / (1024 * 1024)).toFixed(1);
+      const limitMb = (maxRepoBytes / (1024 * 1024)).toFixed(0);
+      throw new Error(
+        `Repository size (${actualMb} MB) exceeds max allowed size (${limitMb} MB)`
+      );
+    }
     const scannedDefaultBranch = verification.commit === null;
 
     const anchorDirs = findAnchorProgramDirs(repoDir);
