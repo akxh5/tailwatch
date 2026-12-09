@@ -238,7 +238,9 @@ export function App() {
               })}
             </div>
 
-            {health?.dailyBudget?.limit !== null && health?.dailyBudget ? (
+            {!import.meta.env.PROD &&
+            health?.dailyBudget?.limit !== null &&
+            health?.dailyBudget ? (
               <span
                 className="hidden rounded-[2px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] px-2.5 py-1 font-mono tabular-nums text-xs text-[var(--tw-fg-muted)] lg:inline-flex"
                 title="Daily server CoinGecko API call budget"
@@ -288,6 +290,7 @@ export function App() {
             <ScanView
               selectedAddress={scanAddress}
               theme={theme}
+              deepScanEnabled={health?.deepScanEnabled}
               study={study}
               studyLoading={studyLoading}
               feed={feed}

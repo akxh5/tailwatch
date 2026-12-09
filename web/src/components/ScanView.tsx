@@ -76,6 +76,7 @@ const HOW_IT_WORKS_STEPS = [
 interface ScanViewProps {
   selectedAddress?: string | null;
   theme: ThemeMode;
+  deepScanEnabled?: boolean;
   study: StudyResponse | null;
   studyLoading: boolean;
   feed: FeedResponse | null;
@@ -89,6 +90,7 @@ interface ScanViewProps {
 export function ScanView({
   selectedAddress,
   theme,
+  deepScanEnabled,
   study,
   studyLoading,
   feed,
@@ -158,17 +160,20 @@ export function ScanView({
     };
   }, [result]);
 
+  const deepScanAvailable = deepScanEnabled !== false;
+  const effectiveDeep = deepScanAvailable && includeDeep;
+
   useEffect(() => {
     if (selectedAddress && isValidSolanaAddress(selectedAddress)) {
       setAddressInput(selectedAddress);
-      void runScan(selectedAddress, includeDeep);
+      void runScan(selectedAddress, effectiveDeep);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedAddress]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    void runScan(addressInput, includeDeep);
+    void runScan(addressInput, effectiveDeep);
   };
 
   const handleCopyMint = async (addr: string) => {
@@ -193,6 +198,17 @@ export function ScanView({
       : "Check new Solana token risk before you trade.";
 
   const signalsList = result?.subscores ?? result?.signals ?? [];
+  const hasHolderConcentrationSignal = signalsList.some(
+    (s) => s.key === "topHolderConcentration" && !s.skipped && s.subscore !== null
+  );
+  const heroSubhead = hasHolderConcentrationSignal
+    ? deepScanAvailable
+      ? "Paste any Solana mint address to check DEX liquidity depth, mint and freeze authorities, holder concentration, and verified Token-2022 hooks."
+      : "Paste any Solana mint address to check DEX liquidity depth, mint and freeze authorities, and holder concentration."
+    : deepScanAvailable
+      ? "Paste any Solana mint address to check DEX liquidity depth, mint and freeze authorities, and verified Token-2022 hooks."
+      : "Paste any Solana mint address to check DEX liquidity depth, pool concentration, and mint and freeze authorities.";
+
   const resultLevel = result ? (result.level ?? result.riskLevel) : "MODERATE";
   const latestFeedItems = (feed?.tokens ?? []).slice(0, 5);
   const showLatestSkeleton = feedLoading && !feed && !wakingServer;
@@ -215,7 +231,7 @@ export function ScanView({
               </h2>
 
               <p className="max-w-[58ch] text-sm leading-relaxed text-[var(--tw-fg-muted)] sm:text-base">
-                Paste any Solana mint address to check DEX liquidity depth, mint and freeze authorities, holder concentration, and verified Token-2022 hooks.
+                {heroSubhead}
               </p>
 
               {/* Dynamic study stat (rounded % + X of N tokens + Wilson 95% CI, NO LOW SAMPLE badge in hero) */}
@@ -292,7 +308,7 @@ export function ScanView({
                       type="button"
                       onClick={() => {
                         setAddressInput(USDC_MINT);
-                        void runScan(USDC_MINT, includeDeep);
+                        void runScan(USDC_MINT, effectiveDeep);
                       }}
                       className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--tw-accent-border)] bg-[var(--tw-accent-dim)] px-3 py-1 font-mono text-xs font-semibold text-[var(--tw-accent-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
                     >
@@ -306,7 +322,7 @@ export function ScanView({
                         type="button"
                         onClick={() => {
                           setAddressInput(sample.address);
-                          void runScan(sample.address, includeDeep);
+                          void runScan(sample.address, effectiveDeep);
                         }}
                         className="rounded-[2px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--tw-fg-secondary)] hover:border-[var(--tw-accent)] hover:text-[var(--tw-accent-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
                       >
@@ -315,15 +331,17 @@ export function ScanView({
                     ))}
                   </div>
 
-                  <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-xs text-[var(--tw-fg-secondary)]">
-                    <input
-                      type="checkbox"
-                      checked={includeDeep}
-                      onChange={(e) => setIncludeDeep(e.target.checked)}
-                      className="h-4 w-4 rounded-[2px] border-[var(--tw-border-strong)] bg-[var(--tw-bg-recessed)] accent-[var(--tw-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)]"
-                    />
-                    <span>Deep scan transfer hook (?deep=1)</span>
-                  </label>
+                  {deepScanAvailable ? (
+                    <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-xs text-[var(--tw-fg-secondary)]">
+                      <input
+                        type="checkbox"
+                        checked={includeDeep}
+                        onChange={(e) => setIncludeDeep(e.target.checked)}
+                        className="h-4 w-4 rounded-[2px] border-[var(--tw-border-strong)] bg-[var(--tw-bg-recessed)] accent-[var(--tw-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)]"
+                      />
+                      <span>Deep scan transfer hook (?deep=1)</span>
+                    </label>
+                  ) : null}
                 </div>
               </form>
             </div>
@@ -352,7 +370,7 @@ export function ScanView({
         <ErrorState
           code={apiError.code}
           message={apiError.message}
-          onRetry={() => void runScan(addressInput, includeDeep)}
+          onRetry={() => void runScan(addressInput, effectiveDeep)}
         />
       ) : null}
 
@@ -734,17 +752,22 @@ export function ScanView({
       {/* Band 1: Latest scans strip from /api/feed (skeleton while loading, hidden if waking/error) */}
       {showLatestStrip ? (
         <section aria-labelledby="latest-scans-heading" className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3
-              id="latest-scans-heading"
-              className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--tw-fg-secondary)]"
-            >
-              Latest Scans
-            </h3>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h3
+                id="latest-scans-heading"
+                className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--tw-fg-secondary)]"
+              >
+                Latest Scans
+              </h3>
+              <p className="mt-0.5 text-xs text-[var(--tw-fg-muted)]">
+                Automated fragility screen, not an accusation or a rug call.
+              </p>
+            </div>
             <button
               type="button"
               onClick={onOpenFeed}
-              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--tw-accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)]"
+              className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-[var(--tw-accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)]"
             >
               <span>Full feed</span>
               <ArrowRight size={12} weight="bold" aria-hidden="true" />
@@ -771,7 +794,7 @@ export function ScanView({
                     type="button"
                     onClick={() => {
                       setAddressInput(item.tokenAddress);
-                      void runScan(item.tokenAddress, includeDeep);
+                      void runScan(item.tokenAddress, effectiveDeep);
                     }}
                     className="group flex flex-col justify-between gap-2.5 rounded-[4px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-elevated)] p-3.5 text-left transition-colors hover:border-[var(--tw-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.99]"
                   >

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { WAKING_SERVER_MESSAGE } from "../lib/api";
 import type { FeedResponse, RiskLevel } from "../types";
 import { FormattedNumber } from "./FormattedNumber";
-import { getRiskPalette, RiskBadge } from "./RiskBadge";
+import { getRiskDisplayLabel, getRiskPalette, RiskBadge } from "./RiskBadge";
 import { EmptyState, ErrorState, LoadingSkeleton } from "./StatePanels";
 
 interface FeedViewProps {
@@ -117,7 +117,7 @@ export function FeedView({
                       style={{ backgroundColor: palette.hexVar }}
                     />
                   ) : null}
-                  <span>{lvl}</span>
+                  <span>{lvl === "ALL" ? "All" : getRiskDisplayLabel(lvl)}</span>
                   <span className="tabular-nums text-[11px] opacity-80">
                     ({countsByLevel[lvl]})
                   </span>

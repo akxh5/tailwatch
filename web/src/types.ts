@@ -206,6 +206,7 @@ export interface HealthResponse {
   timestamp: string;
   cacheTtlSeconds: number;
   requestTimeoutSeconds: number;
+  deepScanEnabled?: boolean;
   dailyBudget?: {
     date: string;
     used: number;

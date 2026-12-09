@@ -58,6 +58,13 @@ const CANVAS_THEMES: Record<ThemeMode, CanvasThemePalette> = {
   },
 };
 
+const LEVEL_DISPLAY_LABELS: Record<RiskLevel, string> = {
+  LOW: "Low",
+  MODERATE: "Moderate",
+  HIGH: "High",
+  CRITICAL: "Very fragile",
+};
+
 export function buildTokenShareUrl(
   tokenAddress: string,
   origin?: string
@@ -240,7 +247,7 @@ export async function generateReportCardPngBlob(
   ctx.font = '500 14px "JetBrains Mono", monospace';
   ctx.fillText("/ 100 FRAGILITY", cx, cy + 32);
 
-  drawRoundedRect(ctx, 886, 316, 148, 32, 3);
+  drawRoundedRect(ctx, 874, 316, 172, 32, 3);
   ctx.fillStyle = levelColor.pillBg;
   ctx.fill();
   ctx.strokeStyle = levelColor.hex;
@@ -248,7 +255,7 @@ export async function generateReportCardPngBlob(
   ctx.stroke();
   ctx.fillStyle = levelColor.pillText;
   ctx.font = '700 15px "JetBrains Mono", monospace';
-  ctx.fillText(level, cx, 338);
+  ctx.fillText(LEVEL_DISPLAY_LABELS[level] ?? level, cx, 338);
   ctx.textAlign = "left";
 
   drawRoundedRect(ctx, 72, 244, 688, 120, 6);
