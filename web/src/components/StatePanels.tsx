@@ -3,27 +3,36 @@ import { ArrowClockwise, MagnifyingGlass, WarningCircle } from "@phosphor-icons/
 export function LoadingSkeleton({
   rows = 4,
   label = "Loading data",
+  notice,
 }: {
   rows?: number;
   label?: string;
+  notice?: string | null;
 }) {
   return (
     <div
       role="status"
       aria-busy="true"
       aria-label={label}
-      className="space-y-3 rounded-lg border border-stone-200 bg-white p-5"
+      className="watchtower-bezel"
     >
-      <div className="h-5 w-48 animate-pulse rounded bg-stone-200" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="h-16 animate-pulse rounded-md bg-stone-100" />
-        <div className="h-16 animate-pulse rounded-md bg-stone-100" />
-        <div className="h-16 animate-pulse rounded-md bg-stone-100" />
-      </div>
-      <div className="space-y-2 pt-2">
-        {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="h-10 w-full animate-pulse rounded bg-stone-100" />
-        ))}
+      <div className="watchtower-core space-y-3 p-5">
+        {notice ? (
+          <div className="rounded-[3px] border border-amber-500/40 bg-[#261A07] px-3 py-2 font-mono text-xs font-medium text-amber-200">
+            {notice}
+          </div>
+        ) : null}
+        <div className="h-5 w-48 animate-pulse rounded-[2px] bg-white/10" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="h-16 animate-pulse rounded-[3px] bg-white/5" />
+          <div className="h-16 animate-pulse rounded-[3px] bg-white/5" />
+          <div className="h-16 animate-pulse rounded-[3px] bg-white/5" />
+        </div>
+        <div className="space-y-2 pt-2">
+          {Array.from({ length: rows }).map((_, i) => (
+            <div key={i} className="h-10 w-full animate-pulse rounded-[2px] bg-white/5" />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -41,24 +50,23 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div
-      role="status"
-      className="flex flex-col items-start gap-3 rounded-lg border border-stone-200 bg-white p-6"
-    >
-      <div className="flex items-center gap-2 text-stone-700">
-        <MagnifyingGlass size={20} weight="regular" aria-hidden="true" />
-        <h3 className="text-base font-semibold text-stone-900">{title}</h3>
+    <div role="status" className="watchtower-bezel">
+      <div className="watchtower-core flex flex-col items-start gap-3 p-6">
+        <div className="flex items-center gap-2 text-[#10F4A1]">
+          <MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
+          <h3 className="text-base font-semibold text-[#ECF1F8]">{title}</h3>
+        </div>
+        <p className="max-w-[65ch] text-sm leading-relaxed text-slate-400">{description}</p>
+        {actionLabel && onAction ? (
+          <button
+            type="button"
+            onClick={onAction}
+            className="inline-flex items-center gap-2 rounded-[3px] border border-white/15 bg-[#0C1017] px-3 py-1.5 font-mono text-xs font-semibold text-[#ECF1F8] hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+          >
+            <span>{actionLabel}</span>
+          </button>
+        ) : null}
       </div>
-      <p className="max-w-[65ch] text-sm leading-relaxed text-stone-600">{description}</p>
-      {actionLabel && onAction ? (
-        <button
-          type="button"
-          onClick={onAction}
-          className="inline-flex items-center gap-2 rounded-md border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 active:scale-[0.98]"
-        >
-          <span>{actionLabel}</span>
-        </button>
-      ) : null}
     </div>
   );
 }
@@ -75,20 +83,25 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-lg border border-rose-300 bg-rose-50 p-5 text-rose-950"
+      className="flex flex-col gap-3 rounded-[4px] border border-rose-500/40 bg-[#2C0B10] p-5 text-rose-100"
     >
       <div className="flex items-start gap-2.5">
-        <WarningCircle size={20} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0 text-rose-700" />
+        <WarningCircle
+          size={20}
+          weight="bold"
+          aria-hidden="true"
+          className="mt-0.5 shrink-0 text-[#F87171]"
+        />
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold text-rose-950">Request could not complete</h3>
+            <h3 className="text-sm font-semibold text-white">Request could not complete</h3>
             {code ? (
-              <span className="rounded border border-rose-300 bg-white px-1.5 py-0.5 font-mono text-xs font-medium text-rose-800">
+              <span className="rounded-[2px] border border-rose-400/35 bg-[#190609] px-1.5 py-0.5 font-mono text-xs font-medium text-rose-200">
                 {code}
               </span>
             ) : null}
           </div>
-          <p className="max-w-[65ch] text-sm text-rose-900">{message}</p>
+          <p className="max-w-[65ch] text-sm text-rose-200">{message}</p>
         </div>
       </div>
       {onRetry ? (
@@ -96,7 +109,7 @@ export function ErrorState({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-[3px] border border-rose-400/40 bg-[#190609] px-3 py-1.5 font-mono text-xs font-semibold text-rose-100 hover:bg-rose-950/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
           >
             <ArrowClockwise size={14} weight="bold" aria-hidden="true" />
             <span>Retry</span>

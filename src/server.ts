@@ -69,6 +69,7 @@ export interface ApiScoreResponse extends TokenRiskScoreOutput {
 }
 
 export interface FeedTokenItem {
+  scoringVersion?: string;
   source: PoolDiscoverySource;
   tokenAddress: string;
   symbol: string | null;
@@ -76,6 +77,8 @@ export interface FeedTokenItem {
   priceUsd: number | null;
   fdvUsd: number | null;
   totalLiquidityUsd: number | null;
+  liquidityDisplay?: string;
+  liquidityNote?: string;
   volume24hUsd: number | null;
   tokenAgeDays: number | null;
   riskScore: number;
@@ -286,6 +289,10 @@ export function formatApiScoreResponse(
   includeDeepScan: boolean
 ): ApiScoreResponse {
   const base: ApiScoreResponse = {
+    scoringVersion: scored.scoringVersion,
+    ...(scored.liquidityNote ? { liquidityNote: scored.liquidityNote } : {}),
+    ...(scored.liquidityDisplay ? { liquidityDisplay: scored.liquidityDisplay } : {}),
+    ...(scored.liquidityToFdvDisplay ? { liquidityToFdvDisplay: scored.liquidityToFdvDisplay } : {}),
     tokenAddress: scored.tokenAddress,
     symbol: scored.symbol,
     name: scored.name,
@@ -450,6 +457,7 @@ async function defaultFetchFeed(options: {
           .slice(0, 2)
           .map((s) => `${s.label} (${s.subscore})`);
         tokens.push({
+          scoringVersion: scored.scoringVersion,
           source: item.source,
           tokenAddress: item.analysis.tokenAddress,
           symbol: item.analysis.symbol,
@@ -457,6 +465,12 @@ async function defaultFetchFeed(options: {
           priceUsd: item.analysis.priceUsd,
           fdvUsd: item.analysis.fdvUsd,
           totalLiquidityUsd: item.analysis.totalLiquidityUsd,
+          ...(scored.liquidityNote
+            ? {
+                liquidityNote: scored.liquidityNote,
+                liquidityDisplay: scored.liquidityDisplay,
+              }
+            : {}),
           volume24hUsd: item.analysis.volume24hUsd,
           tokenAgeDays: item.analysis.tokenAgeDays,
           riskScore: scored.riskScore,

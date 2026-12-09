@@ -322,4 +322,78 @@ describe("scoreTokenAnalysis (established discount, thinness scaling, shortHoriz
     assert.ok(lines[3].includes("RISKY"));
     assert.ok(lines[4].includes("SAFE"));
   });
+
+  it("includes scoringVersion, compact K/M/B/% formatting in reasons, and replaces truncated established liquidity text", () => {
+    const baseToken = {
+      tokenAddress: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      symbol: "JUP",
+      name: "Jupiter",
+      priceUsd: 1.0,
+      fdvUsd: 1_500_000_000,
+      totalLiquidityUsd: 25_000_000,
+      volume24hUsd: 8_500_000,
+      numberOfPools: 200,
+      poolsTruncated: false,
+      oldestPoolCreatedAt: "2024-01-01T00:00:00.000Z",
+      tokenAgeDays: 120,
+      topPool: { address: "Pool1", name: "JUP/USDC", liquidityUsd: 10_000_000 },
+      topPoolLiquidityShare: 0.4,
+      topPoolLiquiditySharePercent: 40,
+      largestSingleDayPriceMove7d: 0.12,
+      largestIntradayRange7d: 0.1425,
+      dailyCandleCount7d: 7,
+    };
+
+    const nonTruncated = scoreTokenAnalysis(baseToken);
+    assert.equal(nonTruncated.scoringVersion, "frozen-2026-12-06");
+    assert.equal(nonTruncated.liquidityNote, undefined);
+
+    const allReasonsNonTruncated = nonTruncated.reasons.join("\n");
+    assert.ok(allReasonsNonTruncated.includes("$25M"));
+    assert.ok(allReasonsNonTruncated.includes("$1.5B"));
+    assert.ok(allReasonsNonTruncated.includes("1.67%"));
+    assert.ok(allReasonsNonTruncated.includes("40.00%"));
+    assert.ok(!allReasonsNonTruncated.includes("25,000,000"));
+
+    const smallCap = scoreTokenAnalysis({
+      ...baseToken,
+      tokenAddress: "SMALL11111111111111111111111111111111111111",
+      symbol: "SMALL",
+      totalLiquidityUsd: 45_000,
+      fdvUsd: 950_000,
+      volume24hUsd: 5_000,
+      tokenAgeDays: 2,
+      dailyCandleCount7d: 2,
+    });
+    assert.equal(smallCap.scoringVersion, "frozen-2026-12-06");
+    assert.ok(smallCap.reasons.join("\n").includes("$45K"));
+    assert.ok(smallCap.reasons.join("\n").includes("$950K"));
+
+    const truncated = scoreTokenAnalysis({
+      ...baseToken,
+      poolsTruncated: true,
+    });
+    assert.equal(truncated.scoringVersion, "frozen-2026-12-06");
+    assert.equal(truncated.marketScore, nonTruncated.marketScore);
+    assert.equal(truncated.riskScore, nonTruncated.riskScore);
+    assert.equal(
+      truncated.liquidityNote,
+      "aggregate across pools, not meaningful for major tokens"
+    );
+    assert.equal(
+      truncated.liquidityDisplay,
+      "aggregate across pools, not meaningful for major tokens"
+    );
+    assert.equal(
+      truncated.liquidityToFdvDisplay,
+      "aggregate across pools, not meaningful for major tokens"
+    );
+
+    const allReasonsTruncated = truncated.reasons.join("\n");
+    assert.ok(
+      allReasonsTruncated.includes("aggregate across pools, not meaningful for major tokens")
+    );
+    assert.ok(!allReasonsTruncated.includes("$25M"));
+    assert.ok(!allReasonsTruncated.includes("1.67%"));
+  });
 });

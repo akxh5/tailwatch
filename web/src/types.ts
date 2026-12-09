@@ -59,6 +59,10 @@ export interface DeepScanResult {
 }
 
 export interface ScoreResponse {
+  scoringVersion?: string;
+  liquidityNote?: string;
+  liquidityDisplay?: string;
+  liquidityToFdvDisplay?: string;
   tokenAddress: string;
   symbol: string | null;
   name: string | null;
@@ -82,6 +86,7 @@ export interface ScoreResponse {
 }
 
 export interface FeedTokenItem {
+  scoringVersion?: string;
   source: "new_pools" | "trending_pools" | "megafilter" | "network_pools";
   tokenAddress: string;
   symbol: string | null;
@@ -89,6 +94,8 @@ export interface FeedTokenItem {
   priceUsd: number | null;
   fdvUsd: number | null;
   totalLiquidityUsd: number | null;
+  liquidityDisplay?: string;
+  liquidityNote?: string;
   volume24hUsd: number | null;
   tokenAgeDays: number | null;
   riskScore: number;

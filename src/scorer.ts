@@ -11,6 +11,10 @@ import type { TokenAnalysisOutput } from "./types.js";
 
 export type RiskLevel = "LOW" | "MODERATE" | "HIGH" | "CRITICAL";
 
+export const SCORING_VERSION = "frozen-2026-12-06";
+export const TRUNCATED_ESTABLISHED_NOTE =
+  "aggregate across pools, not meaningful for major tokens";
+
 export type MarketSignalKey = keyof ScoringConfig["weights"];
 
 export interface SignalSubscore {
@@ -25,11 +29,15 @@ export interface SignalSubscore {
 }
 
 export interface TokenRiskScoreOutput {
+  scoringVersion: string;
   tokenAddress: string;
   symbol: string | null;
   name: string | null;
   isStablecoin: boolean;
   isEstablished: boolean;
+  liquidityNote?: string;
+  liquidityDisplay?: string;
+  liquidityToFdvDisplay?: string;
   riskScore: number;
   riskLevel: RiskLevel;
   rawMarketScore: number;
@@ -61,10 +69,60 @@ function round(value: number, decimals = 2): number {
   return Math.round(value * factor) / factor;
 }
 
-function formatUsd(amount: number): string {
-  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(2)}M`;
-  if (amount >= 1_000) return `$${(amount / 1_000).toFixed(1)}k`;
-  return `$${amount.toFixed(0)}`;
+function roundHalfAwayFromZero(abs: number, decimals: number): number {
+  if (decimals <= 0) return Math.round(abs);
+  const fixed = abs.toFixed(Math.min(20, decimals + 4));
+  const num = Number(fixed);
+  const factor = 10 ** decimals;
+  if (!Number.isFinite(num * factor)) {
+    return Number(abs.toFixed(decimals));
+  }
+  return Math.round(num * factor + 1e-12) / factor;
+}
+
+function addCommas(numStr: string): string {
+  const [intPart, decPart] = numStr.split(".");
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+}
+
+function formatUsd(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined || !Number.isFinite(amount)) {
+    return "--";
+  }
+  const normalized = Object.is(amount, -0) || Math.abs(amount) < Number.EPSILON * 10 ? 0 : amount;
+  if (normalized === 0) return "$0.00";
+  const abs = Math.abs(normalized);
+  const sign = normalized < 0 ? "-" : "";
+  if (abs < 0.005) return `${sign}<$0.01`;
+
+  const suffixes = [
+    { threshold: 1e12, suffix: "T" },
+    { threshold: 1e9, suffix: "B" },
+    { threshold: 1e6, suffix: "M" },
+    { threshold: 1e3, suffix: "K" },
+  ];
+  for (const { threshold, suffix } of suffixes) {
+    if (abs >= threshold) {
+      const val = (abs / threshold).toFixed(1).replace(/\.0$/, "");
+      return `${sign}$${val}${suffix}`;
+    }
+  }
+  return `${sign}$${addCommas(roundHalfAwayFromZero(abs, 2).toFixed(2))}`;
+}
+
+function formatPercent(pct: number | null | undefined): string {
+  if (pct === null || pct === undefined || !Number.isFinite(pct)) {
+    return "--";
+  }
+  const normalized = Object.is(pct, -0) || Math.abs(pct) < Number.EPSILON * 10 ? 0 : pct;
+  if (normalized === 0) return "0.00%";
+  const abs = Math.abs(normalized);
+  const sign = normalized < 0 ? "-" : "";
+  if (abs < 0.005) return `${sign}<0.01%`;
+  const decimals = abs >= 1_000 ? 0 : abs >= 100 ? 1 : 2;
+  const rounded = roundHalfAwayFromZero(abs, decimals);
+  return `${sign}${addCommas(rounded.toFixed(decimals))}%`;
 }
 
 /**
@@ -148,7 +206,8 @@ function classifyRiskLevel(score: number, config: ScoringConfig): RiskLevel {
 
 function scoreLiquidityDepth(
   token: TokenAnalysisOutput,
-  config: ScoringConfig
+  config: ScoringConfig,
+  truncatedEstablished = false
 ): { subscore: number; reason: string } {
   const liq = token.totalLiquidityUsd;
   if (liq === null) {
@@ -158,11 +217,17 @@ function scoreLiquidityDepth(
     };
   }
   const subscore = round(clamp(interpolateBreakpoints(liq, config.liquidityDepth.breakpoints), 0, 100), 1);
+  if (truncatedEstablished) {
+    return {
+      subscore,
+      reason: `Total liquidity: ${TRUNCATED_ESTABLISHED_NOTE}.`,
+    };
+  }
   if (liq < 10_000) {
     return { subscore, reason: `Very thin total liquidity (${formatUsd(liq)}).` };
   }
   if (liq < 50_000) {
-    return { subscore, reason: `Shallow total liquidity (${formatUsd(liq)}, under $50k).` };
+    return { subscore, reason: `Shallow total liquidity (${formatUsd(liq)}, under $50K).` };
   }
   if (liq < 150_000) {
     return { subscore, reason: `Moderate total liquidity (${formatUsd(liq)}).` };
@@ -172,7 +237,8 @@ function scoreLiquidityDepth(
 
 function scoreLiquidityToFdv(
   token: TokenAnalysisOutput,
-  config: ScoringConfig
+  config: ScoringConfig,
+  truncatedEstablished = false
 ): { subscore: number; reason: string } {
   const liq = token.totalLiquidityUsd;
   const fdv = token.fdvUsd;
@@ -184,30 +250,37 @@ function scoreLiquidityToFdv(
   }
 
   const ratio = liq / fdv;
-  const pct = (ratio * 100).toFixed(2);
+  const pct = formatPercent(ratio * 100);
   const subscore = round(clamp(interpolateBreakpoints(ratio, config.liquidityToFdv.breakpoints), 0, 100), 1);
 
+  if (truncatedEstablished) {
+    return {
+      subscore,
+      reason: `Liquidity vs FDV (${formatUsd(fdv)} FDV): ${TRUNCATED_ESTABLISHED_NOTE}.`,
+    };
+  }
   if (ratio < 0.01) {
     return {
       subscore,
-      reason: `Liquidity is a tiny fraction of FDV (${pct}% of ${formatUsd(fdv)} FDV).`,
+      reason: `Liquidity is a tiny fraction of FDV (${pct} of ${formatUsd(fdv)} FDV).`,
     };
   }
   if (ratio < 0.05) {
     return {
       subscore,
-      reason: `Low liquidity relative to FDV (${pct}% of ${formatUsd(fdv)} FDV).`,
+      reason: `Low liquidity relative to FDV (${pct} of ${formatUsd(fdv)} FDV).`,
     };
   }
   return {
     subscore,
-    reason: `Adequate liquidity relative to FDV (${pct}%).`,
+    reason: `Adequate liquidity relative to FDV (${pct}).`,
   };
 }
 
 function scoreVolumeToLiquidity(
   token: TokenAnalysisOutput,
-  config: ScoringConfig
+  config: ScoringConfig,
+  truncatedEstablished = false
 ): { subscore: number; reason: string } {
   const vol = token.volume24hUsd;
   const liq = token.totalLiquidityUsd;
@@ -225,23 +298,25 @@ function scoreVolumeToLiquidity(
     config.volumeToLiquidity24h.liquidityMultiplierBreakpoints
   );
   const subscore = round(clamp(baseScore * liqMultiplier, 0, 100), 1);
-  const liqText = formatUsd(liq);
+  const liqText = truncatedEstablished
+    ? TRUNCATED_ESTABLISHED_NOTE
+    : `${formatUsd(liq)} liquidity`;
 
   if (ratio < config.volumeToLiquidity24h.lowActivityThreshold) {
     return {
       subscore,
-      reason: `Low 24h volume vs liquidity (${ratio.toFixed(2)}x turnover on ${liqText} liquidity; ${liqMultiplier.toFixed(2)}x thinness factor).`,
+      reason: `Low 24h volume vs liquidity (${ratio.toFixed(2)}x turnover on ${liqText}; ${liqMultiplier.toFixed(2)}x thinness factor).`,
     };
   }
   if (ratio > config.volumeToLiquidity24h.highActivityThreshold) {
     return {
       subscore,
-      reason: `Extreme 24h volume vs liquidity (${ratio.toFixed(2)}x turnover on ${liqText} liquidity; ${liqMultiplier.toFixed(2)}x thinness factor).`,
+      reason: `Extreme 24h volume vs liquidity (${ratio.toFixed(2)}x turnover on ${liqText}; ${liqMultiplier.toFixed(2)}x thinness factor).`,
     };
   }
   return {
     subscore,
-    reason: `Balanced 24h volume vs liquidity (${ratio.toFixed(2)}x turnover on ${liqText} liquidity).`,
+    reason: `Balanced 24h volume vs liquidity (${ratio.toFixed(2)}x turnover on ${liqText}).`,
   };
 }
 
@@ -258,30 +333,31 @@ function scorePoolConcentration(
   }
 
   const subscore = round(clamp(interpolateBreakpoints(share, config.poolConcentration.breakpoints), 0, 100), 1);
-  const pct = (share * 100).toFixed(1);
+  const pct = formatPercent(share * 100);
   const poolSuffix = token.poolsTruncated ? `${token.numberOfPools}+ pools` : `${token.numberOfPools} pool(s)`;
 
   if (share >= 0.95) {
     return {
       subscore,
-      reason: `Top pool holds ${pct}% of liquidity across ${poolSuffix} (single-pool concentration).`,
+      reason: `Top pool holds ${pct} of liquidity across ${poolSuffix} (single-pool concentration).`,
     };
   }
   if (share >= 0.7) {
     return {
       subscore,
-      reason: `Top pool holds ${pct}% of liquidity across ${poolSuffix} (concentrated).`,
+      reason: `Top pool holds ${pct} of liquidity across ${poolSuffix} (concentrated).`,
     };
   }
   return {
     subscore,
-    reason: `Liquidity is distributed (${pct}% in top pool across ${poolSuffix}).`,
+    reason: `Liquidity is distributed (${pct} in top pool across ${poolSuffix}).`,
   };
 }
 
 function scoreVolatility(
   token: TokenAnalysisOutput,
-  config: ScoringConfig
+  config: ScoringConfig,
+  truncatedEstablished = false
 ): { subscore: number; reason: string } {
   const range = token.largestIntradayRange7d;
   if (range === null) {
@@ -304,26 +380,28 @@ function scoreVolatility(
       : config.volatility.fallbackLiquidityMultiplier;
 
   const subscore = round(clamp(baseRangeScore * liqMultiplier, 0, 100), 1);
-  const liqText =
-    token.totalLiquidityUsd !== null
-      ? formatUsd(token.totalLiquidityUsd)
-      : "unknown";
+  const rangeText = formatPercent(range.rangePercent);
+  const liqText = truncatedEstablished
+    ? TRUNCATED_ESTABLISHED_NOTE
+    : token.totalLiquidityUsd !== null
+      ? `${formatUsd(token.totalLiquidityUsd)} liquidity`
+      : "unknown liquidity";
 
   if (subscore >= 70) {
     return {
       subscore,
-      reason: `High 7d intraday range (${range.rangePercent.toFixed(1)}% on ${range.date}) on ${liqText} liquidity.`,
+      reason: `High 7d intraday range (${rangeText} on ${range.date}) on ${liqText}.`,
     };
   }
   if (subscore >= 35) {
     return {
       subscore,
-      reason: `Elevated 7d intraday range (${range.rangePercent.toFixed(1)}% on ${range.date}) with ${liqText} liquidity.`,
+      reason: `Elevated 7d intraday range (${rangeText} on ${range.date}) with ${liqText}.`,
     };
   }
   return {
     subscore,
-    reason: `Contained 7d intraday range (${range.rangePercent.toFixed(1)}% on ${range.date}).`,
+    reason: `Contained 7d intraday range (${rangeText} on ${range.date}).`,
   };
 }
 
@@ -389,7 +467,9 @@ function scoreShortHorizonActivity(
   const notes: string[] = [];
 
   if (h1Move >= 15 || m5Move >= 10) {
-    notes.push(`sharp m5/h1 move (${sh.priceChangeM5Pct ?? 0}% / ${sh.priceChangeH1Pct ?? 0}%)`);
+    notes.push(
+      `sharp m5/h1 move (${formatPercent(sh.priceChangeM5Pct ?? 0)} / ${formatPercent(sh.priceChangeH1Pct ?? 0)})`
+    );
   }
 
   const h1Traders = sh.txnsH1.uniqueTraders;
@@ -419,7 +499,7 @@ function scoreShortHorizonActivity(
   if (notes.length === 0) {
     return {
       subscore,
-      reason: `Normal m5/h1 flow (m5: ${sh.priceChangeM5Pct ?? "N/A"}%, h1: ${sh.priceChangeH1Pct ?? "N/A"}%, ${h1Traders ?? "N/A"} h1 traders, ${sh.volumeH1Usd !== null ? formatUsd(sh.volumeH1Usd) : "N/A"} h1 vol).`,
+      reason: `Normal m5/h1 flow (m5: ${formatPercent(sh.priceChangeM5Pct)}, h1: ${formatPercent(sh.priceChangeH1Pct)}, ${h1Traders ?? "--"} h1 traders, ${formatUsd(sh.volumeH1Usd)} h1 vol).`,
     };
   }
 
@@ -463,7 +543,7 @@ function scoreTopHolderConcentration(
   return {
     skipped: false,
     subscore,
-    reason: `Non-LP top 1 holds ${topHolders.top1SharePercent}% & top 10 hold ${topHolders.top10SharePercent}% (excluded ${topHolders.excludedLpOrCurveAccounts} LP/curve account(s)).`,
+    reason: `Non-LP top 1 holds ${formatPercent(topHolders.top1SharePercent)} & top 10 hold ${formatPercent(topHolders.top10SharePercent)} (excluded ${topHolders.excludedLpOrCurveAccounts} LP/curve account(s)).`,
   };
 }
 
@@ -567,7 +647,7 @@ function evaluateOnChainControls(
   }
 
   const discountNote = qualifiesForDiscount
-    ? ` — 75% trust discount applied (established: >$5M liq & age >= 7d): +${rawBump} -> +${bump}`
+    ? ` — ${formatPercent(config.established.controlsDiscountRate * 100)} trust discount applied (established: >${formatUsd(config.established.minLiquidityUsd)} liq & age >= ${config.established.minAgeDays}d): +${rawBump} -> +${bump}`
     : "";
 
   return {
@@ -629,6 +709,7 @@ export function scoreTokenAnalysis(
 
   const stablecoin = isStablecoinToken(token, config);
   const established = isEstablishedToken(token, config);
+  const truncatedEstablished = Boolean(token.poolsTruncated && established);
 
   const holderEval = scoreTopHolderConcentration(topHolders, config);
 
@@ -638,16 +719,16 @@ export function scoreTokenAnalysis(
     skip: boolean;
     evaluate: () => { subscore: number | null; reason: string };
   }> = [
-    { key: "liquidityDepth", label: "Liquidity depth", skip: false, evaluate: () => scoreLiquidityDepth(token, config) },
-    { key: "liquidityToFdv", label: "Liquidity vs FDV", skip: false, evaluate: () => scoreLiquidityToFdv(token, config) },
+    { key: "liquidityDepth", label: "Liquidity depth", skip: false, evaluate: () => scoreLiquidityDepth(token, config, truncatedEstablished) },
+    { key: "liquidityToFdv", label: "Liquidity vs FDV", skip: false, evaluate: () => scoreLiquidityToFdv(token, config, truncatedEstablished) },
     {
       key: "volumeToLiquidity24h",
       label: "Volume/liquidity (24h)",
       skip: stablecoin,
-      evaluate: () => scoreVolumeToLiquidity(token, config),
+      evaluate: () => scoreVolumeToLiquidity(token, config, truncatedEstablished),
     },
     { key: "poolConcentration", label: "Pool concentration", skip: false, evaluate: () => scorePoolConcentration(token, config) },
-    { key: "volatility", label: "Volatility", skip: false, evaluate: () => scoreVolatility(token, config) },
+    { key: "volatility", label: "Volatility", skip: false, evaluate: () => scoreVolatility(token, config, truncatedEstablished) },
     { key: "tokenAge", label: "Token age", skip: false, evaluate: () => scoreTokenAge(token, config) },
     { key: "shortHorizonActivity", label: "Short-horizon (m5/h1)", skip: false, evaluate: () => scoreShortHorizonActivity(token, config) },
     {
@@ -746,18 +827,26 @@ export function scoreTokenAnalysis(
       : []),
     ...(ageBaseline && ageBaseline.failureRatePercent !== null
       ? [
-          `Age cohort baseline (${ageBaseline.ageBucket}): ${ageBaseline.failureRatePercent}% failure rate (n=${ageBaseline.effectiveSampleSize}${ageBaseline.lowSampleWarning ? "; low sample <20" : ""}).`,
+          `Age cohort baseline (${ageBaseline.ageBucket}): ${formatPercent(ageBaseline.failureRatePercent)} failure rate (n=${ageBaseline.effectiveSampleSize}${ageBaseline.lowSampleWarning ? "; low sample <20" : ""}).`,
         ]
       : []),
     `On-chain controls: ${controls.reason}`,
   ];
 
   return {
+    scoringVersion: SCORING_VERSION,
     tokenAddress: token.tokenAddress,
     symbol: token.symbol,
     name: token.name,
     isStablecoin: stablecoin,
     isEstablished: established,
+    ...(truncatedEstablished
+      ? {
+          liquidityNote: TRUNCATED_ESTABLISHED_NOTE,
+          liquidityDisplay: TRUNCATED_ESTABLISHED_NOTE,
+          liquidityToFdvDisplay: TRUNCATED_ESTABLISHED_NOTE,
+        }
+      : {}),
     riskScore,
     riskLevel: classifyRiskLevel(riskScore, config),
     rawMarketScore,
@@ -807,7 +896,7 @@ export function formatRankedScoreTable(scores: TokenRiskScoreOutput[]): string {
     const flagsText = item.controlFlags.length > 0 ? item.controlFlags.join(", ") : "none";
     const baseRateText =
       item.ageBaseline && item.ageBaseline.failureRatePercent !== null
-        ? `${item.ageBaseline.failureRatePercent.toFixed(1)}% (${item.ageBaseline.ageBucket}, n=${item.ageBaseline.effectiveSampleSize})`
+        ? `${formatPercent(item.ageBaseline.failureRatePercent)} (${item.ageBaseline.ageBucket}, n=${item.ageBaseline.effectiveSampleSize})`
         : item.ageBaseline
           ? `N/A (${item.ageBaseline.ageBucket})`
           : "N/A";

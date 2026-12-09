@@ -338,7 +338,7 @@ describe("baselines & score integration", () => {
       );
       assert.equal(scored.ageBaseline?.ageBucket, "1-7d");
       assert.equal(scored.ageBaseline?.failureRatePercent, 50);
-      assert.ok(scored.reasons.some((r) => r.includes("Age cohort baseline (1-7d): 50%")));
+      assert.ok(scored.reasons.some((r) => r.includes("Age cohort baseline (1-7d): 50.00%")));
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

@@ -313,6 +313,7 @@ describe("Tailwatch HTTP API server", () => {
       assert.equal(scoreRes1.status, 200);
       assert.equal(scoreRes1.headers.get("x-cache"), "MISS");
       const scoreBody1 = (await scoreRes1.json()) as Record<string, unknown>;
+      assert.equal(scoreBody1.scoringVersion, "frozen-2026-12-06");
       assert.equal(typeof scoreBody1.riskScore, "number");
       assert.ok(["LOW", "MODERATE", "HIGH", "CRITICAL"].includes(String(scoreBody1.level)));
       assert.ok(Array.isArray(scoreBody1.subscores));

@@ -1,55 +1,78 @@
 import { Info, ShieldCheck, Warning, WarningOctagon } from "@phosphor-icons/react";
 import type { RiskLevel } from "../types";
 
+export interface RiskPalette {
+  hex: string;
+  surfaceBg: string;
+  surfaceBorder: string;
+  text: string;
+  trackBg: string;
+  label: string;
+}
+
+export const RISK_PALETTES: Record<RiskLevel, RiskPalette> = {
+  LOW: {
+    hex: "#22C55E",
+    surfaceBg: "bg-[#092217]",
+    surfaceBorder: "border-[#155E3F]",
+    text: "text-[#4ADE80]",
+    trackBg: "bg-[#22C55E]/15",
+    label: "LOW FRAGILITY",
+  },
+  MODERATE: {
+    hex: "#F59E0B",
+    surfaceBg: "bg-[#261A07]",
+    surfaceBorder: "border-[#78490A]",
+    text: "text-[#FBBF24]",
+    trackBg: "bg-[#F59E0B]/15",
+    label: "MODERATE RISK",
+  },
+  HIGH: {
+    hex: "#F97316",
+    surfaceBg: "bg-[#2A1208]",
+    surfaceBorder: "border-[#8A3712]",
+    text: "text-[#FB923C]",
+    trackBg: "bg-[#F97316]/15",
+    label: "HIGH FRAGILITY",
+  },
+  CRITICAL: {
+    hex: "#EF4444",
+    surfaceBg: "bg-[#2C0B10]",
+    surfaceBorder: "border-[#8F1D2C]",
+    text: "text-[#F87171]",
+    trackBg: "bg-[#EF4444]/15",
+    label: "CRITICAL RISK",
+  },
+};
+
+export function getRiskPalette(level: RiskLevel | undefined): RiskPalette {
+  if (level && level in RISK_PALETTES) {
+    return RISK_PALETTES[level];
+  }
+  return RISK_PALETTES.MODERATE;
+}
+
+const LEVEL_ICONS: Record<RiskLevel, typeof ShieldCheck> = {
+  LOW: ShieldCheck,
+  MODERATE: Info,
+  HIGH: Warning,
+  CRITICAL: WarningOctagon,
+};
+
 interface RiskBadgeProps {
   level: RiskLevel;
   className?: string;
 }
 
-const LEVEL_STYLES: Record<
-  RiskLevel,
-  {
-    bg: string;
-    text: string;
-    border: string;
-    Icon: typeof ShieldCheck;
-  }
-> = {
-  LOW: {
-    bg: "bg-emerald-50",
-    text: "text-emerald-800",
-    border: "border-emerald-300",
-    Icon: ShieldCheck,
-  },
-  MODERATE: {
-    bg: "bg-amber-50",
-    text: "text-amber-900",
-    border: "border-amber-300",
-    Icon: Info,
-  },
-  HIGH: {
-    bg: "bg-orange-50",
-    text: "text-orange-900",
-    border: "border-orange-300",
-    Icon: Warning,
-  },
-  CRITICAL: {
-    bg: "bg-rose-50",
-    text: "text-rose-900",
-    border: "border-rose-300",
-    Icon: WarningOctagon,
-  },
-};
-
 export function RiskBadge({ level, className = "" }: RiskBadgeProps) {
-  const style = LEVEL_STYLES[level] ?? LEVEL_STYLES.MODERATE;
-  const Icon = style.Icon;
+  const palette = getRiskPalette(level);
+  const Icon = LEVEL_ICONS[level] ?? Info;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide ${style.bg} ${style.text} ${style.border} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold tracking-wider ${palette.surfaceBg} ${palette.text} ${palette.surfaceBorder} ${className}`}
     >
-      <Icon size={14} weight="bold" aria-hidden="true" />
+      <Icon size={13} weight="bold" aria-hidden="true" />
       <span>{level}</span>
     </span>
   );
