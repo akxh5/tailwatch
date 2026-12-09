@@ -2,45 +2,40 @@ import { Info, ShieldCheck, Warning, WarningOctagon } from "@phosphor-icons/reac
 import type { RiskLevel } from "../types";
 
 export interface RiskPalette {
-  hex: string;
+  hexVar: string;
   surfaceBg: string;
   surfaceBorder: string;
   text: string;
-  trackBg: string;
   label: string;
 }
 
 export const RISK_PALETTES: Record<RiskLevel, RiskPalette> = {
   LOW: {
-    hex: "#22C55E",
-    surfaceBg: "bg-[#092217]",
-    surfaceBorder: "border-[#155E3F]",
-    text: "text-[#4ADE80]",
-    trackBg: "bg-[#22C55E]/15",
+    hexVar: "var(--tw-risk-low-hex)",
+    surfaceBg: "bg-[var(--tw-risk-low-bg)]",
+    surfaceBorder: "border-[var(--tw-risk-low-border)]",
+    text: "text-[var(--tw-risk-low-text)]",
     label: "LOW FRAGILITY",
   },
   MODERATE: {
-    hex: "#F59E0B",
-    surfaceBg: "bg-[#261A07]",
-    surfaceBorder: "border-[#78490A]",
-    text: "text-[#FBBF24]",
-    trackBg: "bg-[#F59E0B]/15",
+    hexVar: "var(--tw-risk-moderate-hex)",
+    surfaceBg: "bg-[var(--tw-risk-moderate-bg)]",
+    surfaceBorder: "border-[var(--tw-risk-moderate-border)]",
+    text: "text-[var(--tw-risk-moderate-text)]",
     label: "MODERATE RISK",
   },
   HIGH: {
-    hex: "#F97316",
-    surfaceBg: "bg-[#2A1208]",
-    surfaceBorder: "border-[#8A3712]",
-    text: "text-[#FB923C]",
-    trackBg: "bg-[#F97316]/15",
+    hexVar: "var(--tw-risk-high-hex)",
+    surfaceBg: "bg-[var(--tw-risk-high-bg)]",
+    surfaceBorder: "border-[var(--tw-risk-high-border)]",
+    text: "text-[var(--tw-risk-high-text)]",
     label: "HIGH FRAGILITY",
   },
   CRITICAL: {
-    hex: "#EF4444",
-    surfaceBg: "bg-[#2C0B10]",
-    surfaceBorder: "border-[#8F1D2C]",
-    text: "text-[#F87171]",
-    trackBg: "bg-[#EF4444]/15",
+    hexVar: "var(--tw-risk-critical-hex)",
+    surfaceBg: "bg-[var(--tw-risk-critical-bg)]",
+    surfaceBorder: "border-[var(--tw-risk-critical-border)]",
+    text: "text-[var(--tw-risk-critical-text)]",
     label: "CRITICAL RISK",
   },
 };
@@ -70,7 +65,7 @@ export function RiskBadge({ level, className = "" }: RiskBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold tracking-wider ${palette.surfaceBg} ${palette.text} ${palette.surfaceBorder} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold tracking-wider ${palette.surfaceBg} ${palette.text} ${palette.surfaceBorder} ${className}`}
     >
       <Icon size={13} weight="bold" aria-hidden="true" />
       <span>{level}</span>

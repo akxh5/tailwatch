@@ -14,7 +14,6 @@ const STROKE = 9;
 const VIEW_SIZE = 136;
 const CENTER = VIEW_SIZE / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-// 260-degree radial speedometer sweep starting at 140deg
 const ARC_FRACTION = 260 / 360;
 const ARC_LENGTH = CIRCUMFERENCE * ARC_FRACTION;
 
@@ -44,7 +43,7 @@ export function ScoreGauge({ score, level, animationKey }: ScoreGaugeProps) {
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center rounded-[4px] border border-white/10 bg-[#0C1017] px-5 py-4"
+      className="relative flex flex-col items-center justify-center rounded-[4px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] px-5 py-4"
       aria-label={`Fragility score ${clamped.toFixed(1)} out of 100, level ${level}`}
     >
       <svg
@@ -54,38 +53,32 @@ export function ScoreGauge({ score, level, animationKey }: ScoreGaugeProps) {
         className="overflow-visible"
         aria-hidden="true"
       >
-        {/* Background track arc */}
         <circle
           cx={CENTER}
           cy={CENTER}
           r={RADIUS}
           fill="none"
-          stroke="rgba(148, 163, 184, 0.16)"
+          stroke="var(--tw-track)"
           strokeWidth={STROKE}
           strokeDasharray={`${ARC_LENGTH} ${CIRCUMFERENCE}`}
           strokeLinecap="butt"
           transform={`rotate(140 ${CENTER} ${CENTER})`}
         />
-        {/* Filled risk arc */}
         <circle
           cx={CENTER}
           cy={CENTER}
           r={RADIUS}
           fill="none"
-          stroke={palette.hex}
+          stroke={palette.hexVar}
           strokeWidth={STROKE}
           strokeDasharray={`${progressLength} ${CIRCUMFERENCE}`}
           strokeLinecap="butt"
           transform={`rotate(140 ${CENTER} ${CENTER})`}
-          style={{
-            filter: `drop-shadow(0 0 8px ${palette.hex}44)`,
-          }}
         />
-        {/* Scale ticks 0 / 50 / 100 */}
         <text
           x="16"
           y={VIEW_SIZE - 22}
-          fill="#64748B"
+          fill="var(--tw-fg-muted)"
           fontSize="9"
           fontFamily="JetBrains Mono, monospace"
         >
@@ -94,7 +87,7 @@ export function ScoreGauge({ score, level, animationKey }: ScoreGaugeProps) {
         <text
           x={CENTER - 7}
           y="10"
-          fill="#64748B"
+          fill="var(--tw-fg-muted)"
           fontSize="9"
           fontFamily="JetBrains Mono, monospace"
         >
@@ -103,7 +96,7 @@ export function ScoreGauge({ score, level, animationKey }: ScoreGaugeProps) {
         <text
           x={VIEW_SIZE - 30}
           y={VIEW_SIZE - 22}
-          fill="#64748B"
+          fill="var(--tw-fg-muted)"
           fontSize="9"
           fontFamily="JetBrains Mono, monospace"
         >
@@ -112,13 +105,13 @@ export function ScoreGauge({ score, level, animationKey }: ScoreGaugeProps) {
       </svg>
 
       <div className="pointer-events-none -mt-[78px] mb-3 flex flex-col items-center">
-        <span className="font-mono text-[10px] tracking-[0.14em] text-slate-400 uppercase">
+        <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--tw-fg-muted)] uppercase">
           Fragility
         </span>
-        <span className="mt-0.5 font-mono text-3xl font-bold tracking-tight tabular-nums text-[#ECF1F8]">
+        <span className="mt-0.5 font-mono text-3xl font-bold tracking-tight tabular-nums text-[var(--tw-fg-base)]">
           {displayScore.toFixed(1)}
         </span>
-        <span className="font-mono text-[11px] text-slate-500">/ 100</span>
+        <span className="font-mono text-[11px] text-[var(--tw-fg-muted)]">/ 100</span>
       </div>
     </div>
   );

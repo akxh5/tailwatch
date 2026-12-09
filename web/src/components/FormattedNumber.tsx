@@ -42,13 +42,13 @@ export function FormattedNumber({
             : `Copy raw value ${formatted.ariaLabel}`
         }
         title={`Raw precision: ${formatted.raw} (click to copy)`}
-        className={`inline-flex items-center gap-1 rounded-[2px] px-1 -mx-1 font-mono tabular-nums hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98] transition-colors ${className}`}
+        className={`inline-flex items-center gap-1 rounded-[2px] px-1 -mx-1 font-mono tabular-nums hover:bg-[var(--tw-bg-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98] transition-colors ${className}`}
       >
         <span>{formatted.display}</span>
         {copied ? (
-          <Check size={12} weight="bold" aria-hidden="true" className="text-[#10F4A1]" />
+          <Check size={12} weight="bold" aria-hidden="true" className="text-[var(--tw-accent-text)]" />
         ) : (
-          <Copy size={12} weight="regular" aria-hidden="true" className="text-slate-500" />
+          <Copy size={12} weight="regular" aria-hidden="true" className="text-[var(--tw-fg-muted)]" />
         )}
       </button>
     );

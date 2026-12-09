@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,8 +8,38 @@
     <title>Tailwatch | Solana Token Fragility Watchtower</title>
     <meta
       name="description"
-      content="Forensic Solana token fragility scanner combining pool liquidity depth, Token-2022 transfer-hook verification, and prospective empirical cohort baselines."
+      content="Dry empirical risk telemetry for Solana tokens: pool depth diagnostics, mint authorities, Token-2022 hooks, and prospective survival baselines."
     />
+
+    <script>
+      (function () {
+        var theme = "dark";
+        try {
+          var saved = window.localStorage.getItem("tailwatch-theme");
+          if (saved === "light" || saved === "dark") {
+            theme = saved;
+          } else if (
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches
+          ) {
+            theme = "light";
+          }
+        } catch (e) {
+          if (
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches
+          ) {
+            theme = "light";
+          }
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute("content", theme === "light" ? "#f4f6f8" : "#090b0f");
+        }
+      })();
+    </script>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -17,19 +47,19 @@
     <meta property="og:title" content="Tailwatch | Solana Token Fragility Watchtower" />
     <meta
       property="og:description"
-      content="Inspect any Solana SPL or Token-2022 mint for market fragility, on-chain control flags, and empirical cohort survival rates."
+      content="Check new Solana tokens before trading: CoinGecko market structure, Solana mint controls, and EPIC transfer-hook deep scans."
     />
     <meta property="og:image" content="/og-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Tailwatch forensic telemetry scanner preview card" />
+    <meta property="og:image:alt" content="Tailwatch forensic telemetry scanner preview in dark and light themes" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Tailwatch | Solana Token Fragility Watchtower" />
     <meta
       name="twitter:description"
-      content="Inspect any Solana SPL or Token-2022 mint for market fragility, on-chain control flags, and empirical cohort survival rates."
+      content="Check new Solana tokens before trading: CoinGecko market structure, Solana mint controls, and EPIC transfer-hook deep scans."
     />
     <meta name="twitter:image" content="/og-preview.png" />
   </head>

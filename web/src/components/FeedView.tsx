@@ -1,48 +1,32 @@
 import { ArrowClockwise, ArrowRight, Funnel } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiClientError, fetchTokenFeed, WAKING_SERVER_MESSAGE } from "../lib/api";
+import { useMemo, useState } from "react";
+import { WAKING_SERVER_MESSAGE } from "../lib/api";
 import type { FeedResponse, RiskLevel } from "../types";
 import { FormattedNumber } from "./FormattedNumber";
 import { getRiskPalette, RiskBadge } from "./RiskBadge";
 import { EmptyState, ErrorState, LoadingSkeleton } from "./StatePanels";
 
 interface FeedViewProps {
+  feed: FeedResponse | null;
+  loading: boolean;
+  wakingServer: boolean;
+  error: { code?: string; message: string } | null;
+  onRefresh: () => void;
   onSelectAddress: (address: string) => void;
 }
 
 const LEVELS: Array<"ALL" | RiskLevel> = ["ALL", "CRITICAL", "HIGH", "MODERATE", "LOW"];
 
-export function FeedView({ onSelectAddress }: FeedViewProps) {
-  const [feed, setFeed] = useState<FeedResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [wakingServer, setWakingServer] = useState(false);
-  const [error, setError] = useState<{ code?: string; message: string } | null>(null);
+export function FeedView({
+  feed,
+  loading,
+  wakingServer,
+  error,
+  onRefresh,
+  onSelectAddress,
+}: FeedViewProps) {
   const [levelFilter, setLevelFilter] = useState<"ALL" | RiskLevel>("ALL");
-
-  const loadFeed = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchTokenFeed({ onWakingChange: setWakingServer });
-      setFeed(data);
-    } catch (err) {
-      if (err instanceof ApiClientError) {
-        setError({ code: err.code, message: err.message });
-      } else {
-        setError({
-          code: "NETWORK_ERROR",
-          message: err instanceof Error ? err.message : "Failed to load feed.",
-        });
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadFeed();
-  }, [loadFeed]);
 
   const countsByLevel = useMemo(() => {
     const counts: Record<"ALL" | RiskLevel, number> = {
@@ -71,31 +55,31 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
         <div className="watchtower-core space-y-4 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-[#ECF1F8]">
+              <h2 className="text-lg font-bold tracking-tight text-[var(--tw-fg-base)]">
                 Recent Pool Scan Feed
               </h2>
-              <p className="mt-0.5 text-sm text-slate-400">
+              <p className="mt-0.5 text-sm text-[var(--tw-fg-muted)]">
                 Latest Solana tokens across new and trending pools ranked by fragility score (30-min lazy refresh cache).
               </p>
             </div>
 
             <div className="flex items-center gap-3">
               {feed?.updatedAt ? (
-                <span className="font-mono text-xs text-slate-400">
+                <span className="font-mono text-xs text-[var(--tw-fg-muted)]">
                   Updated {new Date(feed.updatedAt).toLocaleTimeString()}
                 </span>
               ) : null}
               <button
                 type="button"
-                onClick={() => void loadFeed()}
+                onClick={onRefresh}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-[3px] border border-white/15 bg-[#0C1017] px-3 py-1.5 font-mono text-xs font-semibold text-[#ECF1F8] hover:border-[#10F4A1]/60 hover:text-[#10F4A1] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--tw-border-strong)] bg-[var(--tw-bg-recessed)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--tw-fg-base)] hover:border-[var(--tw-accent)] hover:text-[var(--tw-accent-text)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
               >
                 <ArrowClockwise
                   size={14}
                   weight="bold"
                   aria-hidden="true"
-                  className={loading ? "animate-spin text-[#10F4A1]" : ""}
+                  className={loading ? "animate-spin text-[var(--tw-accent-text)]" : ""}
                 />
                 <span>{loading ? "Refreshing..." : "Refresh"}</span>
               </button>
@@ -103,11 +87,11 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5"
+            className="flex flex-wrap items-center gap-2 border-t border-[var(--tw-border-subtle)] pt-3.5"
             role="group"
             aria-label="Filter tokens by risk level"
           >
-            <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-slate-400">
+            <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--tw-fg-muted)]">
               <Funnel size={13} weight="bold" aria-hidden="true" />
               <span>Filter:</span>
             </span>
@@ -120,25 +104,21 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                   type="button"
                   onClick={() => setLevelFilter(lvl)}
                   aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] ${
+                  className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] ${
                     active
-                      ? "border-[#10F4A1] bg-[#10F4A1] text-[#05140D]"
-                      : "border-white/15 bg-[#0C1017] text-slate-300 hover:border-white/30 hover:text-white"
+                      ? "border-[var(--tw-accent)] bg-[var(--tw-accent)] text-[var(--tw-accent-fg)]"
+                      : "border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] text-[var(--tw-fg-secondary)] hover:border-[var(--tw-border-strong)] hover:text-[var(--tw-fg-base)]"
                   }`}
                 >
                   {palette && !active ? (
                     <span
                       aria-hidden="true"
                       className="h-2 w-2 rounded-[1px]"
-                      style={{ backgroundColor: palette.hex }}
+                      style={{ backgroundColor: palette.hexVar }}
                     />
                   ) : null}
                   <span>{lvl}</span>
-                  <span
-                    className={`tabular-nums text-[11px] ${
-                      active ? "text-[#05140D]/80" : "text-slate-400"
-                    }`}
-                  >
+                  <span className="tabular-nums text-[11px] opacity-80">
                     ({countsByLevel[lvl]})
                   </span>
                 </button>
@@ -157,7 +137,7 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
       ) : null}
 
       {!loading && error ? (
-        <ErrorState code={error.code} message={error.message} onRetry={() => void loadFeed()} />
+        <ErrorState code={error.code} message={error.message} onRetry={onRefresh} />
       ) : null}
 
       {!loading && !error && feed && sortedTokens.length === 0 ? (
@@ -171,7 +151,6 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
 
       {sortedTokens.length > 0 ? (
         <>
-          {/* Mobile stacked cards with inline risk bar */}
           <ul className="space-y-3 md:hidden">
             {sortedTokens.map((tok, idx) => {
               const level = tok.level ?? tok.riskLevel;
@@ -189,49 +168,50 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#ECF1F8]">
+                          <span className="font-bold text-[var(--tw-fg-base)]">
                             {tok.symbol ?? "UNKNOWN"}
                           </span>
-                          <span className="rounded-[2px] border border-white/15 bg-[#0C1017] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                          <span className="rounded-[2px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--tw-fg-secondary)]">
                             {tok.source}
                           </span>
                         </div>
-                        <div className="mt-0.5 font-mono text-xs text-slate-400">
+                        <div className="mt-0.5 font-mono text-xs text-[var(--tw-fg-muted)]">
                           {tok.tokenAddress.slice(0, 6)}...{tok.tokenAddress.slice(-4)}
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="font-mono tabular-nums text-lg font-bold text-[#ECF1F8]">
+                        <span className="font-mono tabular-nums text-lg font-bold text-[var(--tw-fg-base)]">
                           {tok.riskScore.toFixed(1)}
                         </span>
                         <RiskBadge level={level} />
                       </div>
                     </div>
 
-                    {/* Risk meter bar */}
-                    <div className="h-2 w-full overflow-hidden rounded-[1px] bg-white/10">
+                    <div className="h-2 w-full overflow-hidden rounded-[1px] bg-[var(--tw-track)]">
                       <div
                         className="h-full"
                         style={{
                           width: `${pct}%`,
-                          backgroundColor: palette.hex,
+                          backgroundColor: palette.hexVar,
                         }}
                       />
                     </div>
 
-                    <dl className="grid grid-cols-3 gap-2 border-t border-white/10 pt-2.5 text-xs">
+                    <dl className="grid grid-cols-3 gap-2 border-t border-[var(--tw-border-subtle)] pt-2.5 text-xs">
                       <div>
-                        <dt className="font-mono text-[10px] uppercase text-slate-400">Price</dt>
-                        <dd className="mt-0.5 text-[#ECF1F8]">
+                        <dt className="font-mono text-[10px] uppercase text-[var(--tw-fg-muted)]">Price</dt>
+                        <dd className="mt-0.5 text-[var(--tw-fg-base)]">
                           <FormattedNumber value={tok.priceUsd} type="token_price" context="compact" />
                         </dd>
                       </div>
                       <div>
-                        <dt className="font-mono text-[10px] uppercase text-slate-400">Liquidity</dt>
-                        <dd className="mt-0.5 text-[#ECF1F8]">
+                        <dt className="font-mono text-[10px] uppercase text-[var(--tw-fg-muted)]">Liquidity</dt>
+                        <dd className="mt-0.5 text-[var(--tw-fg-base)]">
                           {tok.liquidityDisplay ? (
-                            <span className="text-[11px] text-slate-300">{tok.liquidityDisplay}</span>
+                            <span className="text-[11px] text-[var(--tw-fg-secondary)]">
+                              {tok.liquidityDisplay}
+                            </span>
                           ) : (
                             <FormattedNumber
                               value={tok.totalLiquidityUsd}
@@ -242,21 +222,21 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                         </dd>
                       </div>
                       <div>
-                        <dt className="font-mono text-[10px] uppercase text-slate-400">24h Vol</dt>
-                        <dd className="mt-0.5 text-[#ECF1F8]">
+                        <dt className="font-mono text-[10px] uppercase text-[var(--tw-fg-muted)]">24h Vol</dt>
+                        <dd className="mt-0.5 text-[var(--tw-fg-base)]">
                           <FormattedNumber value={tok.volume24hUsd} type="fiat_value" context="compact" />
                         </dd>
                       </div>
                     </dl>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="truncate font-mono text-xs text-slate-400">
+                      <span className="truncate font-mono text-xs text-[var(--tw-fg-muted)]">
                         {tok.primaryDrivers.join(" / ") || "none"}
                       </span>
                       <button
                         type="button"
                         onClick={() => onSelectAddress(tok.tokenAddress)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-[2px] border border-[#10F4A1]/40 bg-[#0B3D2C]/50 px-2.5 py-1 font-mono text-xs font-semibold text-[#10F4A1] hover:bg-[#0B3D2C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-[2px] border border-[var(--tw-accent-border)] bg-[var(--tw-accent-dim)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--tw-accent-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
                       >
                         <span>Inspect</span>
                         <ArrowRight size={12} weight="bold" aria-hidden="true" />
@@ -268,12 +248,11 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
             })}
           </ul>
 
-          {/* Desktop telemetry table with colored risk bars */}
           <div className="hidden watchtower-bezel md:block">
             <div className="watchtower-core overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                <tr className="border-b border-white/10 bg-[#0C1017] font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] font-mono text-[11px] uppercase tracking-wider text-[var(--tw-fg-muted)]">
                     <th scope="col" className="px-3 py-3">Token</th>
                     <th scope="col" className="px-2.5 py-3">Source</th>
                     <th scope="col" className="px-2.5 py-3 text-right">Price</th>
@@ -285,28 +264,28 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                     <th scope="col" className="px-3 py-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/8">
+                <tbody className="divide-y divide-[var(--tw-border-subtle)]">
                   {sortedTokens.map((tok) => {
                     const level = tok.level ?? tok.riskLevel;
                     const palette = getRiskPalette(level);
                     const pct = Math.max(3, Math.min(100, tok.riskScore));
 
                     return (
-                      <tr key={tok.tokenAddress} className="hover:bg-white/[0.03]">
+                      <tr key={tok.tokenAddress} className="hover:bg-[var(--tw-bg-hover)]">
                         <td className="px-3 py-3">
-                          <div className="font-semibold text-[#ECF1F8]">
+                          <div className="font-semibold text-[var(--tw-fg-base)]">
                             {tok.symbol ?? "UNKNOWN"}
                           </div>
-                          <div className="font-mono text-xs text-slate-400">
+                          <div className="font-mono text-xs text-[var(--tw-fg-muted)]">
                             {tok.tokenAddress.slice(0, 6)}...{tok.tokenAddress.slice(-4)}
                           </div>
                         </td>
                         <td className="px-2.5 py-3">
-                          <span className="whitespace-nowrap rounded-[2px] border border-white/15 bg-[#0C1017] px-1.5 py-0.5 font-mono text-[11px] text-slate-300">
+                          <span className="whitespace-nowrap rounded-[2px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--tw-fg-secondary)]">
                             {tok.source}
                           </span>
                         </td>
-                        <td className="px-2.5 py-3 text-right whitespace-nowrap text-[#ECF1F8]">
+                        <td className="px-2.5 py-3 text-right whitespace-nowrap text-[var(--tw-fg-base)]">
                           <FormattedNumber
                             value={tok.priceUsd}
                             type="token_price"
@@ -314,9 +293,9 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                             copyable
                           />
                         </td>
-                        <td className="px-2.5 py-3 text-right text-[#ECF1F8]">
+                        <td className="px-2.5 py-3 text-right text-[var(--tw-fg-base)]">
                           {tok.liquidityDisplay ? (
-                            <span className="inline-block max-w-[165px] text-[11px] leading-snug text-slate-400">
+                            <span className="inline-block max-w-[165px] text-[11px] leading-snug text-[var(--tw-fg-muted)]">
                               {tok.liquidityDisplay}
                             </span>
                           ) : (
@@ -327,7 +306,7 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                             />
                           )}
                         </td>
-                        <td className="px-2.5 py-3 text-right whitespace-nowrap text-[#ECF1F8]">
+                        <td className="px-2.5 py-3 text-right whitespace-nowrap text-[var(--tw-fg-base)]">
                           <FormattedNumber
                             value={tok.volume24hUsd}
                             type="fiat_value"
@@ -336,18 +315,18 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                         </td>
                         <td className="px-2.5 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="w-9 text-right font-mono tabular-nums font-bold text-[#ECF1F8]">
+                            <span className="w-9 text-right font-mono tabular-nums font-bold text-[var(--tw-fg-base)]">
                               {tok.riskScore.toFixed(1)}
                             </span>
                             <div
-                              className="h-2.5 w-16 overflow-hidden rounded-[1px] bg-white/10"
+                              className="h-2.5 w-16 overflow-hidden rounded-[1px] bg-[var(--tw-track)]"
                               aria-label={`Risk score ${tok.riskScore.toFixed(1)} out of 100`}
                             >
                               <div
                                 className="h-full transition-[width] duration-300"
                                 style={{
                                   width: `${pct}%`,
-                                  backgroundColor: palette.hex,
+                                  backgroundColor: palette.hexVar,
                                 }}
                               />
                             </div>
@@ -356,14 +335,14 @@ export function FeedView({ onSelectAddress }: FeedViewProps) {
                         <td className="px-2.5 py-3">
                           <RiskBadge level={level} />
                         </td>
-                        <td className="max-w-[175px] px-2.5 py-3 font-mono text-xs text-slate-300">
+                        <td className="max-w-[175px] px-2.5 py-3 font-mono text-xs text-[var(--tw-fg-secondary)]">
                           {tok.primaryDrivers.join(", ") || "none"}
                         </td>
                         <td className="px-3 py-3 text-right">
                           <button
                             type="button"
                             onClick={() => onSelectAddress(tok.tokenAddress)}
-                            className="inline-flex items-center gap-1 whitespace-nowrap rounded-[2px] border border-white/15 bg-[#0C1017] px-2.5 py-1 font-mono text-xs font-semibold text-[#ECF1F8] hover:border-[#10F4A1]/60 hover:text-[#10F4A1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+                            className="inline-flex items-center gap-1 whitespace-nowrap rounded-[2px] border border-[var(--tw-border-strong)] bg-[var(--tw-bg-recessed)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--tw-fg-base)] hover:border-[var(--tw-accent)] hover:text-[var(--tw-accent-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
                           >
                             <span>Inspect</span>
                             <ArrowRight size={12} weight="bold" aria-hidden="true" />

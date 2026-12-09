@@ -2,15 +2,17 @@ import { Check, Copy, DownloadSimple, Link as LinkIcon, X } from "@phosphor-icon
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { buildTokenShareUrl, generateReportCardPngBlob } from "../lib/shareCard";
+import type { ThemeMode } from "../lib/theme";
 import type { ScoreResponse } from "../types";
 
 interface ShareReportModalProps {
   open: boolean;
   score: ScoreResponse;
+  theme: ThemeMode;
   onClose: () => void;
 }
 
-export function ShareReportModal({ open, score, onClose }: ShareReportModalProps) {
+export function ShareReportModal({ open, score, theme, onClose }: ShareReportModalProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [genError, setGenError] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
     let cancelled = false;
     setGenError(null);
 
-    generateReportCardPngBlob(score)
+    generateReportCardPngBlob(score, theme)
       .then(({ blob, dataUrl }) => {
         if (!cancelled) {
           setImageBlob(blob);
@@ -40,7 +42,7 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
     return () => {
       cancelled = true;
     };
-  }, [open, score]);
+  }, [open, score, theme]);
 
   useEffect(() => {
     if (!open) return;
@@ -100,7 +102,7 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
           />
 
           <motion.div
@@ -108,14 +110,14 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
-            className="relative z-10 w-full max-w-2xl rounded-[6px] border border-white/15 bg-[#10151D] p-5 shadow-2xl space-y-4"
+            className="relative z-10 w-full max-w-2xl rounded-[6px] border border-[var(--tw-border-strong)] bg-[var(--tw-bg-elevated)] p-5 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--tw-border-subtle)] pb-3">
               <div>
-                <h3 id="share-modal-title" className="text-base font-semibold text-[#ECF1F8]">
+                <h3 id="share-modal-title" className="text-base font-semibold text-[var(--tw-fg-base)]">
                   Share Report Card
                 </h3>
-                <p className="font-mono text-xs text-slate-400">
+                <p className="font-mono text-xs text-[var(--tw-fg-muted)]">
                   Client-side 1200x675 PNG card formatted for X and direct scan permalink.
                 </p>
               </div>
@@ -123,18 +125,18 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
                 type="button"
                 onClick={onClose}
                 aria-label="Close share dialog"
-                className="rounded-[3px] border border-white/10 bg-[#0C1017] p-1.5 text-slate-300 hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1]"
+                className="rounded-[3px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] p-1.5 text-[var(--tw-fg-secondary)] hover:border-[var(--tw-border-strong)] hover:text-[var(--tw-fg-base)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)]"
               >
                 <X size={16} weight="bold" aria-hidden="true" />
               </button>
             </div>
 
             {genError ? (
-              <div className="rounded-[4px] border border-rose-500/40 bg-[#2C0B10] p-3 text-xs text-rose-200">
+              <div className="rounded-[4px] border border-[var(--tw-risk-critical-border)] bg-[var(--tw-risk-critical-bg)] p-3 text-xs text-[var(--tw-risk-critical-text)]">
                 {genError}
               </div>
             ) : imageUrl ? (
-              <div className="overflow-hidden rounded-[4px] border border-white/15 bg-[#090B0F]">
+              <div className="overflow-hidden rounded-[4px] border border-[var(--tw-border-strong)] bg-[var(--tw-bg-base)]">
                 <img
                   src={imageUrl}
                   alt={`Tailwatch share card for ${score.symbol ?? score.tokenAddress}`}
@@ -142,7 +144,7 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
                 />
               </div>
             ) : (
-              <div className="flex aspect-[16/9] items-center justify-center rounded-[4px] border border-white/10 bg-[#090B0F] font-mono text-xs text-slate-400">
+              <div className="flex aspect-[16/9] items-center justify-center rounded-[4px] border border-[var(--tw-border-subtle)] bg-[var(--tw-bg-recessed)] font-mono text-xs text-[var(--tw-fg-muted)]">
                 Rendering PNG report card...
               </div>
             )}
@@ -152,7 +154,7 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
                 type="button"
                 onClick={() => void handleCopyImage()}
                 disabled={!imageBlob}
-                className="inline-flex items-center gap-2 rounded-[3px] bg-[#10F4A1] px-4 py-2 text-xs font-bold tracking-wide text-[#05140D] hover:bg-[#34F7B2] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+                className="watchtower-cta inline-flex items-center gap-2 rounded-[3px] px-4 py-2 text-xs font-bold tracking-wide disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
               >
                 {copiedImage ? (
                   <>
@@ -171,7 +173,7 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
                 type="button"
                 onClick={handleDownloadPng}
                 disabled={!imageUrl}
-                className="inline-flex items-center gap-2 rounded-[3px] border border-white/15 bg-[#0C1017] px-3.5 py-2 text-xs font-semibold text-[#ECF1F8] hover:border-white/30 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-[3px] border border-[var(--tw-border-strong)] bg-[var(--tw-bg-recessed)] px-3.5 py-2 text-xs font-semibold text-[var(--tw-fg-base)] hover:border-[var(--tw-accent)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
               >
                 <DownloadSimple size={15} weight="bold" aria-hidden="true" />
                 <span>Download PNG</span>
@@ -180,11 +182,11 @@ export function ShareReportModal({ open, score, onClose }: ShareReportModalProps
               <button
                 type="button"
                 onClick={() => void handleCopyLink()}
-                className="inline-flex items-center gap-2 rounded-[3px] border border-white/15 bg-[#0C1017] px-3.5 py-2 text-xs font-semibold text-[#ECF1F8] hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-[3px] border border-[var(--tw-border-strong)] bg-[var(--tw-bg-recessed)] px-3.5 py-2 text-xs font-semibold text-[var(--tw-fg-base)] hover:border-[var(--tw-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
               >
                 {copiedLink ? (
                   <>
-                    <Check size={15} weight="bold" aria-hidden="true" className="text-[#10F4A1]" />
+                    <Check size={15} weight="bold" aria-hidden="true" className="text-[var(--tw-accent-text)]" />
                     <span>Link Copied</span>
                   </>
                 ) : (

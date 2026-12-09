@@ -18,19 +18,19 @@ export function LoadingSkeleton({
     >
       <div className="watchtower-core space-y-3 p-5">
         {notice ? (
-          <div className="rounded-[3px] border border-amber-500/40 bg-[#261A07] px-3 py-2 font-mono text-xs font-medium text-amber-200">
+          <div className="rounded-[3px] border border-[var(--tw-risk-moderate-border)] bg-[var(--tw-risk-moderate-bg)] px-3 py-2 font-mono text-xs font-medium text-[var(--tw-risk-moderate-text)]">
             {notice}
           </div>
         ) : null}
-        <div className="h-5 w-48 animate-pulse rounded-[2px] bg-white/10" />
+        <div className="h-5 w-48 animate-pulse rounded-[2px] bg-[var(--tw-track)]" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="h-16 animate-pulse rounded-[3px] bg-white/5" />
-          <div className="h-16 animate-pulse rounded-[3px] bg-white/5" />
-          <div className="h-16 animate-pulse rounded-[3px] bg-white/5" />
+          <div className="h-16 animate-pulse rounded-[3px] bg-[var(--tw-bg-recessed)]" />
+          <div className="h-16 animate-pulse rounded-[3px] bg-[var(--tw-bg-recessed)]" />
+          <div className="h-16 animate-pulse rounded-[3px] bg-[var(--tw-bg-recessed)]" />
         </div>
         <div className="space-y-2 pt-2">
           {Array.from({ length: rows }).map((_, i) => (
-            <div key={i} className="h-10 w-full animate-pulse rounded-[2px] bg-white/5" />
+            <div key={i} className="h-10 w-full animate-pulse rounded-[2px] bg-[var(--tw-bg-recessed)]" />
           ))}
         </div>
       </div>
@@ -52,16 +52,18 @@ export function EmptyState({
   return (
     <div role="status" className="watchtower-bezel">
       <div className="watchtower-core flex flex-col items-start gap-3 p-6">
-        <div className="flex items-center gap-2 text-[#10F4A1]">
+        <div className="flex items-center gap-2 text-[var(--tw-accent-text)]">
           <MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
-          <h3 className="text-base font-semibold text-[#ECF1F8]">{title}</h3>
+          <h3 className="text-base font-semibold text-[var(--tw-fg-base)]">{title}</h3>
         </div>
-        <p className="max-w-[65ch] text-sm leading-relaxed text-slate-400">{description}</p>
+        <p className="max-w-[65ch] text-sm leading-relaxed text-[var(--tw-fg-muted)]">
+          {description}
+        </p>
         {actionLabel && onAction ? (
           <button
             type="button"
             onClick={onAction}
-            className="inline-flex items-center gap-2 rounded-[3px] border border-white/15 bg-[#0C1017] px-3 py-1.5 font-mono text-xs font-semibold text-[#ECF1F8] hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-[3px] border border-[var(--tw-border-strong)] bg-[var(--tw-bg-recessed)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--tw-fg-base)] hover:border-[var(--tw-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
           >
             <span>{actionLabel}</span>
           </button>
@@ -83,25 +85,27 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-[4px] border border-rose-500/40 bg-[#2C0B10] p-5 text-rose-100"
+      className="flex flex-col gap-3 rounded-[4px] border border-[var(--tw-risk-critical-border)] bg-[var(--tw-risk-critical-bg)] p-5 text-[var(--tw-risk-critical-text)]"
     >
       <div className="flex items-start gap-2.5">
         <WarningCircle
           size={20}
           weight="bold"
           aria-hidden="true"
-          className="mt-0.5 shrink-0 text-[#F87171]"
+          className="mt-0.5 shrink-0"
         />
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold text-white">Request could not complete</h3>
+            <h3 className="text-sm font-semibold text-[var(--tw-fg-base)]">
+              Request could not complete
+            </h3>
             {code ? (
-              <span className="rounded-[2px] border border-rose-400/35 bg-[#190609] px-1.5 py-0.5 font-mono text-xs font-medium text-rose-200">
+              <span className="rounded-[2px] border border-[var(--tw-risk-critical-border)] bg-[var(--tw-bg-elevated)] px-1.5 py-0.5 font-mono text-xs font-medium text-[var(--tw-risk-critical-text)]">
                 {code}
               </span>
             ) : null}
           </div>
-          <p className="max-w-[65ch] text-sm text-rose-200">{message}</p>
+          <p className="max-w-[65ch] text-sm">{message}</p>
         </div>
       </div>
       {onRetry ? (
@@ -109,7 +113,7 @@ export function ErrorState({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-[3px] border border-rose-400/40 bg-[#190609] px-3 py-1.5 font-mono text-xs font-semibold text-rose-100 hover:bg-rose-950/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10F4A1] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--tw-risk-critical-border)] bg-[var(--tw-bg-elevated)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--tw-risk-critical-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tw-accent)] active:scale-[0.98]"
           >
             <ArrowClockwise size={14} weight="bold" aria-hidden="true" />
             <span>Retry</span>
