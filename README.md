@@ -113,31 +113,28 @@ node dist/index.js serve [--port=3000]
 - **2026-12-06 (Snapshots & `< 6.5h` Compares):**
   - Collected 3 initial new/trending snapshots (`07-45-12` `N=4`, `08-01-23` `N=100`, `08-20-30` `N=100`) and 4 deduplicated mid-age `1–30d` batches (`14:38`–`14:54 UTC`, `50 + 50 + 75 + 28 = 203` tokens).
   - Ran short-window compares on `2026-12-06`: `compare_0h.json`, `compare_1h.json`, `compare_6h.json`, `compare_082030_5.82h.json`, `compare_080123_6.25h.json`, and `compare_082030_5.95h.json`.
-- **2026-12-07 (`~27h` Compares, Baselines & Diagnostics):**
-  - Ran `24h`-window compares on the 3 initial snapshots (`compare_074512_27.17h.json` at `27.17h` elapsed, `compare_080123_26.91h.json` at `26.91h` elapsed, `compare_082030_26.61h.json` at `26.61h` elapsed).
-  - Generated [`baselines.json`](./baselines.json) (`2026-12-07T11:00:16.122Z`), [`comparisons/baselines_26.61h_27.17h.txt`](./comparisons/baselines_26.61h_27.17h.txt), [`comparisons/diagnostics_26.61h_27.17h.txt`](./comparisons/diagnostics_26.61h_27.17h.txt), and decile metric reports (`comparisons/metrics_*`).
-- **72h and 7d Compares Status:**
-  - **The scheduled `72h` (`2026-12-09`) and `7d` (`2026-12-13` / `2026-12-14`) compares listed in [`comparisons/compare_schedule.json`](./comparisons/compare_schedule.json) (including all four mid-age `1–30d` batches) have NOT been executed yet.** No 7-day or mid-age outcome results are reported here.
+- **2026-12-07 (`~27h` Compares, Initial Baselines & Diagnostics):**
+  - Ran `24h`-window compares on the 3 initial snapshots (`compare_074512_27.17h.json` at `27.17h`, `compare_080123_26.91h.json` at `26.91h`, `compare_082030_26.61h.json` at `26.61h`).
+- **2026-12-15 (`~8.9d` Mid-Age `--window=7d` Compares, Final Baselines & Hypothesis Evaluation):**
+  - Because scheduled timers did not auto-fire at `72h` (`2026-12-09`) or `7d` (`2026-12-13`), no `24h`/`72h` mid-age compares exist; `--window=7d` compares ran manually on the 4 mid-age batches on `2026-12-15T13:31Z–13:32Z` at **`214.64h–214.88h` (~8.9 days)** (`compare_143849_214.88h.json`, `compare_144827_214.72h.json`, `compare_145035_214.70h.json`, `compare_145426_214.64h.json`).
+  - Regenerated [`baselines.json`](./baselines.json) (`Effective N = 384`: `244` failed, `140` surviving), [`comparisons/baselines_214.64h_214.88h.txt`](./comparisons/baselines_214.64h_214.88h.txt), [`comparisons/diagnostics_midage_214.64h_214.88h.txt`](./comparisons/diagnostics_midage_214.64h_214.88h.txt), and [`RESULTS.md`](./RESULTS.md).
 
-### Observed ~27h Results & Low-Sample Caveat
+### Observed Results Summary & Low-Sample Caveat
 
-From [`baselines.json`](./baselines.json) and [`comparisons/baselines_26.61h_27.17h.txt`](./comparisons/baselines_26.61h_27.17h.txt) (`Effective N = 181` deduplicated across compared tokens: `156` failed, `25` surviving):
+From [`baselines.json`](./baselines.json) (`Effective N = 384` deduplicated across `~27h` and `~8.9d` compares) and full pre-registered hypothesis testing in **[`RESULTS.md`](./RESULTS.md)**:
 
 | Age Cohort | Eff. N | Collapsed | Dead | Failed | Surviving | Failure Rate | Low-Sample Caveat (`<20` fail or surv) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| `under 1h` | 160 | 38 | 113 | 151 | 9 | 94.4% | `WARN <20` (`surv=9`) |
+| `under 1h` (`~27h`) | 160 | 38 | 113 | 151 | 9 | 94.4% | `WARN <20` (`surv=9`) |
 | `1-6h` | 1 | 1 | 0 | 1 | 0 | 100.0% | `WARN <20` (`fail=1, surv=0`) |
 | `6-24h` | 2 | 1 | 0 | 1 | 1 | 50.0% | `WARN <20` (`fail=1, surv=1`) |
-| `1-7d` | 4 | 3 | 0 | 3 | 1 | 75.0% | `WARN <20` (`fail=3, surv=1`) |
-| `7-30d` | 2 | 0 | 0 | 0 | 2 | 0.0% | `WARN <20` (`fail=0, surv=2`) |
-| `30d+` | 12 | 0 | 0 | 0 | 12 | 0.0% | `WARN <20` (`fail=0, surv=12`) |
+| `1-7d` (`~8.9d`) | 136 | 63 | 20 | 83 | 53 | 61.0% | `ok` (`>=20` both) |
+| `7-30d` (`~8.9d`) | 73 | 7 | 1 | 8 | 65 | 11.0% | `WARN <20` (`fail=8`) |
+| `30d+` (`~8.9d`) | 12 | 0 | 0 | 0 | 12 | 0.0% | `WARN <20` (`fail=0, surv=12`) |
 
-24h-window score cutoff calibration on the two `N=100` initial batches:
-- `compare_080123_26.91h.json` (`26.91h`, `N=100`, `78` failed / `22` surviving): at `>= 60` cutoff, Precision `95.2%`, Recall `76.9%`, `F1 = 0.851`.
-- `compare_082030_26.61h.json` (`26.61h`, `N=100`, `81` failed / `19` surviving — `WARN <20` survivors): at `>= 60` cutoff, Precision `97.1%`, Recall `81.5%`, `F1 = 0.886`.
-- `compare_074512_27.17h.json` (`27.17h`, `N=4`, `3` failed / `1` surviving — `WARN <20`): `75.0%` failed.
-
-> **Caveat:** Every individual age cohort currently has `< 20` failures or `< 20` survivors (and `compare_082030_26.61h.json` has `19` survivors). Mid-age (`1–30d`) confirmatory hypothesis testing (`H6`, `H4`, `H5`) cannot be evaluated until the scheduled `72h`/`7d` compares are executed.
+- **Primary (`H6`) — Partial Pass:** On the frozen mid-age cohort (`N = 203`, `88` failed / `115` surviving at `~8.9d`), composite `riskScore` discriminated failure with **AUC = 0.7978** (bootstrap 95% CI **`[0.7329, 0.8595]`**; `1-7d` `N = 132`: **0.7207** `[0.6204, 0.8126]`). However, explicit risky mint/extension control flags (`n = 12 < 20`) failed less often (`8.33%` vs `45.55%`, `p = 0.0139`), so `marketScore` alone scored higher (`0.8292` `[0.7693, 0.8854]`).
+- **Secondary & Exploratory (`H4`, `H5`, `H3`):** All `5` observed CoinGecko market features in `H4` passed on pooled mid-age (`tokenAgeDays` SepAUC `0.8311`, `largestIntradayRange7dPct` `0.8128`, `liquidityToFdv` `0.6699`, `totalLiquidityUsd` `0.6338`, `topPoolLiquidityShare` `0.6041`); holder concentration (`N = 0`) and `72h` horizon could not be evaluated. `H5` extreme turnover tails failed (either `< 20` tail samples or opposite direction for `< 0.1x`). Exploratory `< 1h` velocity (`H3`) was underpowered (`survN = 3`).
+- Full tables, bootstrap CIs, Fisher exact p-values, and protocol deviations (`~8.9d` instead of `72h`/`7d`) are documented in **[`RESULTS.md`](./RESULTS.md)**.
 
 ---
 

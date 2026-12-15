@@ -1,9 +1,13 @@
 {
-  "generatedAt": "2026-12-07T11:00:16.122Z",
+  "generatedAt": "2026-12-15T13:33:34.052Z",
   "snapshotsUsed": [
     "snapshots/snapshot_2026-12-06T07-45-12-194Z.json",
     "snapshots/snapshot_2026-12-06T08-01-23-344Z.json",
-    "snapshots/snapshot_2026-12-06T08-20-30-897Z.json"
+    "snapshots/snapshot_2026-12-06T08-20-30-897Z.json",
+    "snapshots/snapshot_2026-12-06T14-38-49-388Z.json",
+    "snapshots/snapshot_2026-12-06T14-48-27-590Z.json",
+    "snapshots/snapshot_2026-12-06T14-50-35-634Z.json",
+    "snapshots/snapshot_2026-12-06T14-54-26-715Z.json"
   ],
   "comparisonsUsed": [
     "comparisons/compare_0h.json",
@@ -14,11 +18,15 @@
     "comparisons/compare_082030_5.95h.json",
     "comparisons/compare_074512_27.17h.json",
     "comparisons/compare_080123_26.91h.json",
-    "comparisons/compare_082030_26.61h.json"
+    "comparisons/compare_082030_26.61h.json",
+    "comparisons/compare_143849_214.88h.json",
+    "comparisons/compare_144827_214.72h.json",
+    "comparisons/compare_145035_214.70h.json",
+    "comparisons/compare_145426_214.64h.json"
   ],
-  "effectiveSampleSize": 181,
-  "totalFailed": 156,
-  "totalSurviving": 25,
+  "effectiveSampleSize": 384,
+  "totalFailed": 244,
+  "totalSurviving": 140,
   "lowSampleWarning": false,
   "buckets": [
     {
@@ -62,28 +70,28 @@
     },
     {
       "ageBucket": "1-7d",
-      "effectiveSampleSize": 4,
-      "collapsed": 3,
-      "dead": 0,
-      "failed": 3,
+      "effectiveSampleSize": 136,
+      "collapsed": 63,
+      "dead": 20,
+      "failed": 83,
       "migrated": 0,
-      "stable": 1,
-      "surviving": 1,
-      "failureRate": 0.75,
-      "failureRatePercent": 75,
-      "lowSampleWarning": true
+      "stable": 53,
+      "surviving": 53,
+      "failureRate": 0.6103,
+      "failureRatePercent": 61.03,
+      "lowSampleWarning": false
     },
     {
       "ageBucket": "7-30d",
-      "effectiveSampleSize": 2,
-      "collapsed": 0,
-      "dead": 0,
-      "failed": 0,
-      "migrated": 0,
-      "stable": 2,
-      "surviving": 2,
-      "failureRate": 0,
-      "failureRatePercent": 0,
+      "effectiveSampleSize": 73,
+      "collapsed": 7,
+      "dead": 1,
+      "failed": 8,
+      "migrated": 1,
+      "stable": 64,
+      "surviving": 65,
+      "failureRate": 0.1096,
+      "failureRatePercent": 10.96,
       "lowSampleWarning": true
     },
     {
